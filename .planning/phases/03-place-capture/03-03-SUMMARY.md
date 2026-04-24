@@ -203,7 +203,7 @@ Places with same score will have stable rank order based on creation time (first
 
 ### State Persistence Pattern
 
-**Storage key:** `placeprint:v1` (LocalStorage)
+**Storage key:** `stampd:v1` (LocalStorage)
 
 **State shape:**
 ```typescript
@@ -218,7 +218,7 @@ Places with same score will have stable rank order based on creation time (first
 ```
 
 **Seed version check:**
-Seed data is versioned separately (`placeprint:seed-version`). If seed version changes, LocalStorage is cleared and re-seeded. User-added places persist across seed updates.
+Seed data is versioned separately (`stampd:seed-version`). If seed version changes, LocalStorage is cleared and re-seeded. User-added places persist across seed updates.
 
 ## User Experience
 

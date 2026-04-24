@@ -1,7 +1,7 @@
-# Product Requirements Document: PlacePrint
+# Product Requirements Document: Stampd
 
-Working title: PlacePrint
-Pitch: Beli for places. Beli ranks restaurants; PlacePrint maps your relationship with an entire city.
+Working title: Stampd
+Pitch: Beli for places. Beli ranks restaurants; Stampd maps your relationship with an entire city.
 Hackathon track: Discover the City, with a secondary Smarter Places angle
 Demo city: Singapore
 Target build: Polished hackathon prototype in roughly 7 hours
@@ -12,7 +12,7 @@ Implementation reader: Claude
 
 ## 0. Executive Build Brief For Claude
 
-Build a polished web app called PlacePrint: a social, map-based taste ranking app where explorers search for places they have visited in Singapore, quickly rate them through a Beli-like funnel, rank them through pairwise comparisons, and generate an Instagrammable "Singapore Wrapped" showing their city taste profile and heat map.
+Build a polished web app called Stampd: a social, map-based taste ranking app where explorers search for places they have visited in Singapore, quickly rate them through a Beli-like funnel, rank them through pairwise comparisons, and generate an Instagrammable "Singapore Wrapped" showing their city taste profile and heat map.
 
 This app is not a route planner and not a delivery optimization demo. The hackathon organizers specifically asked for unique, whimsical ideas beyond routing and dispatch. The product should feel like Beli expanded from restaurants to literally everywhere in a city: parks, malls, cafes, museums, viewpoints, neighborhoods, nightlife, transit hubs, streets, attractions, and odd personal favorites.
 
@@ -79,7 +79,7 @@ Existing map apps answer "where is this?" and "how do I get there?" Existing rev
 
 ### 1.2 Opportunity
 
-GrabMaps can be more than infrastructure for movement. It can power discovery, memory, identity, and social taste. PlacePrint uses GrabMaps search and map surfaces to turn places into a personal taste graph.
+GrabMaps can be more than infrastructure for movement. It can power discovery, memory, identity, and social taste. Stampd uses GrabMaps search and map surfaces to turn places into a personal taste graph.
 
 The app's core bet:
 
@@ -87,7 +87,7 @@ The app's core bet:
 
 ### 1.3 Product Promise
 
-PlacePrint helps tourists and locals remember everywhere they went, build a ranked city taste profile, and showcase that taste to friends through a polished, shareable map artifact.
+Stampd helps tourists and locals remember everywhere they went, build a ranked city taste profile, and showcase that taste to friends through a polished, shareable map artifact.
 
 ### 1.4 Product Personality
 
@@ -134,7 +134,7 @@ User motivations:
 
 ### 2.2 Secondary User: Friend / Viewer
 
-Someone who receives or views a public PlacePrint profile or Wrapped.
+Someone who receives or views a public Stampd profile or Wrapped.
 
 User motivations:
 
@@ -160,11 +160,11 @@ The demo should start with this persona already having enough data to make Wrapp
 
 ### 3.1 One-Sentence Pitch
 
-Beli ranks restaurants; PlacePrint maps your relationship with an entire city.
+Beli ranks restaurants; Stampd maps your relationship with an entire city.
 
 ### 3.2 Short Demo Pitch
 
-PlacePrint is a social city taste app where travelers and locals rank every place they visit, from hawker centres to parks to weird corners they love, then turn those visits into a shareable Singapore Wrapped and map-based taste profile.
+Stampd is a social city taste app where travelers and locals rank every place they visit, from hawker centres to parks to weird corners they love, then turn those visits into a shareable Singapore Wrapped and map-based taste profile.
 
 ### 3.3 Track Fit
 
@@ -1230,7 +1230,7 @@ type WrappedSnapshot = {
 
 Local persistence:
 
-- Store all app state in LocalStorage under key `placeprint:v1`.
+- Store all app state in LocalStorage under key `stampd:v1`.
 - Include schema version.
 - Provide reset demo data action hidden in settings or dev panel.
 
@@ -1351,7 +1351,7 @@ Use:
 
 ```bash
 GRABMAPS_API_KEY=bm_your_key_here
-NEXT_PUBLIC_APP_NAME=PlacePrint
+NEXT_PUBLIC_APP_NAME=Stampd
 ```
 
 Do not expose `GRABMAPS_API_KEY` to the client.
@@ -1577,7 +1577,7 @@ Purpose:
 Layout:
 
 - Header:
-  - PlacePrint logo/name.
+  - Stampd logo/name.
   - Nav: Map, Rankings, Wrapped, Friends.
   - Primary action: Add place.
 - Main:
@@ -1932,7 +1932,7 @@ Responsiveness:
 Target: 90 seconds.
 
 1. Open home screen.
-   - "This is PlacePrint: Beli for places. It turns everywhere you visit into a ranked, shareable city taste profile."
+   - "This is Stampd: Beli for places. It turns everywhere you visit into a ranked, shareable city taste profile."
 
 2. Show map.
    - "Here is my Singapore map: parks, hawker centres, streets, malls, museums, cafes. Not just restaurants."
@@ -1996,7 +1996,7 @@ This should remain secondary. Do not let it overtake Wrapped or ranking.
 
 App name:
 
-- PlacePrint
+- Stampd
 
 Taglines:
 
@@ -2059,7 +2059,7 @@ Everything else supports that spine.
 
 ## 23. Definition Of Done
 
-PlacePrint is ready to present when:
+Stampd is ready to present when:
 
 - The app runs locally with one command.
 - The map loads or shows a clear API-key error.

@@ -1,8 +1,8 @@
-# PlacePrint
+# Stampd
 
 **Beli for places.**
 
-PlacePrint is a GrabMaps-powered city discovery app where tourists and locals rank everywhere they go in Singapore, build a public taste profile, and discover the city through trusted human taste instead of generic reviews.
+Stampd is a GrabMaps-powered city discovery app where tourists and locals rank everywhere they go in Singapore, build a public taste profile, and discover the city through trusted human taste instead of generic reviews.
 
 Built for the **GrabMaps Hackathon** in the **Discover the City** track.
 
@@ -10,9 +10,9 @@ Built for the **GrabMaps Hackathon** in the **Discover the City** track.
 
 In the era of AI-generated lists, sponsored reels, and anonymous review spam, people trust recommendations less than ever. But they still trust taste.
 
-Beli works because restaurant rankings say something about the person ranking them. Letterboxd works because movie taste is identity. PlacePrint brings that same mechanic to the city itself: parks, hawker centres, museums, viewpoints, malls, streets, nightlife, neighborhoods, and small personal favorites.
+Beli works because restaurant rankings say something about the person ranking them. Letterboxd works because movie taste is identity. Stampd brings that same mechanic to the city itself: parks, hawker centres, museums, viewpoints, malls, streets, nightlife, neighborhoods, and small personal favorites.
 
-PlacePrint does not ask "what is nearby?" It asks:
+Stampd does not ask "what is nearby?" It asks:
 
 - Who do you trust?
 - What did they actually love?
@@ -20,7 +20,7 @@ PlacePrint does not ask "what is nearby?" It asks:
 
 ## One-Sentence Pitch
 
-**Beli ranks restaurants; PlacePrint maps your relationship with an entire city.**
+**Beli ranks restaurants; Stampd maps your relationship with an entire city.**
 
 ## Demo Flow
 
@@ -54,11 +54,11 @@ GrabMaps is not just a background map here. It provides the local place layer th
 - Southeast Asia-first geographic coverage and place identity.
 - A strong foundation for future discovery features such as nearby recommendations, neighborhood exploration, and friend-based place suggestions.
 
-PlacePrint turns GrabMaps from a movement layer into a taste and discovery layer.
+Stampd turns GrabMaps from a movement layer into a taste and discovery layer.
 
 ## Ranking Algorithm
 
-PlacePrint uses a pairwise ranking model inspired by Beli.
+Stampd uses a pairwise ranking model inspired by Beli.
 
 Instead of asking users for arbitrary star ratings, it asks simple comparison questions:
 
@@ -152,11 +152,11 @@ All GrabMaps calls go through server-side Next.js routes so the API key is never
 
 ## Judging Positioning
 
-PlacePrint is designed for the **Discover the City** track.
+Stampd is designed for the **Discover the City** track.
 
-Routing apps move people through a city. PlacePrint helps people build a relationship with a city.
+Routing apps move people through a city. Stampd helps people build a relationship with a city.
 
-The product thesis is that the future of discovery is not generic top-10 lists. It is trusted, public, taste-based exploration. GrabMaps provides the city graph; PlacePrint adds the human taste graph.
+The product thesis is that the future of discovery is not generic top-10 lists. It is trusted, public, taste-based exploration. GrabMaps provides the city graph; Stampd adds the human taste graph.
 
 ## Demo Talk Track
 
@@ -170,12 +170,12 @@ People do not trust generic recommendations anymore. They trust taste.
 
 Beli works because restaurant rankings say something about you.
 Letterboxd works because movie taste is identity.
-So we built PlacePrint: Beli for places.
+So we built Stampd: Beli for places.
 
 It lets tourists and locals rank everywhere they go in Singapore, turn those visits into a taste profile, and discover the city through people they actually trust.
 
 GrabMaps gives us the local place layer: real POIs, coordinates, categories, neighborhoods, and a map canvas for Singapore.
-PlacePrint turns that into a social discovery graph.
+Stampd turns that into a social discovery graph.
 ```
 
 ## Deployment

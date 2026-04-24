@@ -1,8 +1,8 @@
-# Roadmap: PlacePrint
+# Roadmap: Stampd
 
 ## Overview
 
-PlacePrint delivers a polished hackathon prototype in 6 phases following the priority spine: foundation, map, place capture, ranking, wrapped, social. Each phase delivers a complete, demo-able capability. The foundation and map phases establish the visual wow-factor first, then the add-place-and-rank loop builds the core interaction, wrapped generates the shareable output, and social adds demo-quality friend context. Every phase builds on the previous one so the demo script flows naturally: map -> add place -> rank -> wrapped.
+Stampd delivers a polished hackathon prototype in 6 phases following the priority spine: foundation, map, place capture, ranking, wrapped, social. Each phase delivers a complete, demo-able capability. The foundation and map phases establish the visual wow-factor first, then the add-place-and-rank loop builds the core interaction, wrapped generates the shareable output, and social adds demo-quality friend context. Every phase builds on the previous one so the demo script flows naturally: map -> add place -> rank -> wrapped.
 
 ## Phases
 
@@ -27,7 +27,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Requirements**: FNDN-01, FNDN-02, FNDN-03, FNDN-04
 **Success Criteria** (what must be TRUE):
   1. Next.js app runs locally with Tailwind CSS configured and a visible home/shell page
-  2. On first launch, 14 seeded places and 3 friend profiles load into LocalStorage under `placeprint:v1`
+  2. On first launch, 14 seeded places and 3 friend profiles load into LocalStorage under `stampd:v1`
   3. Refreshing the browser preserves all data without loss
   4. `/api/grab/style` and `/api/grab/search` proxy routes return GrabMaps responses using server-side Bearer auth, never exposing the API key to the client
   5. When GrabMaps API is unreachable or returns an error, the user sees a meaningful error message instead of a blank screen or crash

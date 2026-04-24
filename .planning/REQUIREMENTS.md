@@ -1,4 +1,4 @@
-# Requirements: PlacePrint
+# Requirements: Stampd
 
 **Defined:** 2026-04-24
 **Core Value:** The complete add-place-and-rank loop must work end to end -- search -> rate -> rank -> see on map/list -> generate Singapore Wrapped.
@@ -53,7 +53,7 @@ Requirements for hackathon prototype. Each maps to roadmap phases.
 ### Foundation
 
 - [ ] **FNDN-01**: Seed data loads on first launch (14 places + 3 friends + demo user)
-- [ ] **FNDN-02**: All state persists in LocalStorage under `placeprint:v1` key
+- [ ] **FNDN-02**: All state persists in LocalStorage under `stampd:v1` key
 - [ ] **FNDN-03**: Server API routes proxy GrabMaps calls with Bearer auth
 - [ ] **FNDN-04**: App handles GrabMaps API errors gracefully with user-facing messages
 

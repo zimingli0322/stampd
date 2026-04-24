@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**PlacePrint** is a hackathon prototype: a social, map-based city taste ranking app ("Beli for places"). Users search for places in Singapore via GrabMaps, rate them through a Beli-like funnel, rank them via pairwise comparisons, and generate a shareable "Singapore Wrapped" showing their city taste profile and heat map.
+**Stampd** is a hackathon prototype: a social, map-based city taste ranking app ("Beli for places"). Users search for places in Singapore via GrabMaps, rate them through a Beli-like funnel, rank them via pairwise comparisons, and generate a shareable "Singapore Wrapped" showing their city taste profile and heat map.
 
 Hackathon track: Discover the City (GrabMaps Hackathon April 2026). Target build time: ~7 hours.
 
@@ -30,7 +30,7 @@ npm run lint         # ESLint
 
 ```bash
 GRABMAPS_API_KEY=bm_your_key_here    # Server-side only, never expose to client
-NEXT_PUBLIC_APP_NAME=PlacePrint
+NEXT_PUBLIC_APP_NAME=Stampd
 ```
 
 ## GrabMaps API Integration
@@ -101,7 +101,7 @@ src/
 
 ### Core Data Flow
 
-1. All app state stored in LocalStorage under key `placeprint:v1`
+1. All app state stored in LocalStorage under key `stampd:v1`
 2. State shape: `{ version, currentUserId, users, places, ratings, comparisons }`
 3. Rankings use Elo-style scoring: liked=1500, fine=1200, disliked=900 initial scores
 4. Pairwise comparisons update scores with k=32 using `1 / (1 + 10^((scoreB - scoreA) / 400))`

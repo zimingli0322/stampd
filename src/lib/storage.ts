@@ -1,8 +1,8 @@
 import type { AppState } from "./types";
 import { createSeedState, SEED_VERSION } from "./seed";
 
-const STORAGE_KEY = "placeprint:v1";
-const SEED_VERSION_KEY = "placeprint:seed-version";
+const STORAGE_KEY = "stampd:v1";
+const SEED_VERSION_KEY = "stampd:seed-version";
 
 export function loadState(): AppState {
   if (typeof window === "undefined") {
