@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import type { SearchPlaceResult, Sentiment, VisitDetails } from "@/lib/types";
 import SearchStep from "./SearchStep";
+import SentimentStep from "./SentimentStep";
+import DetailsStep from "./DetailsStep";
 
 type AddPlaceModalProps = {
   open: boolean;
@@ -141,15 +143,29 @@ export default function AddPlaceModal({ open, onClose }: AddPlaceModalProps) {
               }}
             />
           )}
-          {currentStep === 1 && (
-            <div className="py-8 text-center text-muted">
-              <p>Sentiment step coming in next plan</p>
-            </div>
+          {currentStep === 1 && selectedPlace && (
+            <SentimentStep
+              placeName={selectedPlace.name}
+              onSelect={(sentiment) => {
+                setSelectedSentiment(sentiment);
+                // Auto-advance is handled inside SentimentStep via setTimeout
+                // This callback just saves state; step advance happens after delay
+                setTimeout(() => setCurrentStep(2), 400);
+              }}
+            />
           )}
           {currentStep === 2 && (
-            <div className="py-8 text-center text-muted">
-              <p>Details step coming in next plan</p>
-            </div>
+            <DetailsStep
+              initialDetails={details}
+              onNext={(newDetails) => {
+                setDetails(newDetails);
+                setCurrentStep(3);
+              }}
+              onSkip={() => {
+                setDetails({});
+                setCurrentStep(3);
+              }}
+            />
           )}
           {currentStep === 3 && (
             <div className="py-8 text-center text-muted">
