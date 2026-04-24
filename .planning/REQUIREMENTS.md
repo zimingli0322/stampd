@@ -19,10 +19,14 @@ Requirements for hackathon prototype. Each maps to roadmap phases.
 
 - [x] **CAPT-01**: User can search for Singapore places via GrabMaps keyword search API
 - [x] **CAPT-02**: User can add a custom place when no search result matches
-- [ ] **CAPT-03**: User rates place with initial sentiment: liked, fine, or disliked
-- [ ] **CAPT-04**: User can optionally add companions, labels, notes, favorite activity, visit date, and photos
-- [ ] **CAPT-05**: User can select from 4 label categories: Good For, Vibe, Expressive, Activity
-- [ ] **CAPT-06**: User can skip optional details without blocking the flow
+- [x] **CAPT-03
+**: User rates place with initial sentiment: liked, fine, or disliked
+- [x] **CAPT-04
+**: User can optionally add companions, labels, notes, favorite activity, visit date, and photos
+- [x] **CAPT-05
+**: User can select from 4 label categories: Good For, Vibe, Expressive, Activity
+- [x] **CAPT-06
+**: User can skip optional details without blocking the flow
 
 ### Ranking
 
