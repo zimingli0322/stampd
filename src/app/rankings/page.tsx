@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Nav from "@/components/Nav";
 import { loadState } from "@/lib/storage";
+import { computeDisplayScores } from "@/lib/ranking";
 import type { AppState, Sentiment, UserPlaceRating, Place } from "@/lib/types";
 
 const FILTERS: { label: string; value: Sentiment | "all" }[] = [
@@ -30,10 +31,14 @@ export default function RankingsPage() {
     setState(loadState());
   }, []);
 
+  const handlePlaceAdded = () => {
+    setState(loadState());
+  };
+
   if (!state) {
     return (
       <>
-        <Nav />
+        <Nav onPlaceAdded={handlePlaceAdded} />
         <main className="flex-1 flex items-center justify-center">
           <p className="text-muted">Loading...</p>
         </main>
@@ -45,6 +50,11 @@ export default function RankingsPage() {
     .filter((r) => r.userId === state.currentUserId)
     .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
 
+  const displayScores = useMemo(
+    () => computeDisplayScores(userRatings),
+    [userRatings]
+  );
+
   const filtered =
     filter === "all"
       ? userRatings
@@ -52,7 +62,7 @@ export default function RankingsPage() {
 
   return (
     <>
-      <Nav />
+      <Nav onPlaceAdded={handlePlaceAdded} />
       <main className="flex-1 bg-background">
         <div className="max-w-2xl mx-auto px-4 py-8">
           <h1 className="text-2xl font-bold mb-1">Your Rankings</h1>
@@ -99,6 +109,9 @@ export default function RankingsPage() {
                         .join(" · ")}
                     </p>
                   </div>
+                  <span className="text-sm font-semibold tabular-nums text-foreground w-10 text-right">
+                    {displayScores.get(rating.id)?.toFixed(1) ?? "—"}
+                  </span>
                   <div className="flex flex-wrap gap-1 max-w-[200px]">
                     {rating.details.labels.slice(0, 3).map((label) => (
                       <span

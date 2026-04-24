@@ -1,6 +1,66 @@
-import type { UserPlaceRating } from "./types";
+import type { Sentiment, UserPlaceRating } from "./types";
 
 const K = 32;
+
+// Display score bands by sentiment
+const SCORE_BANDS: Record<Sentiment, [number, number]> = {
+  liked: [6.8, 10.0],
+  fine: [3.4, 6.7],
+  disliked: [0.0, 3.3],
+};
+
+/**
+ * Convert Elo scores to a 0-10 display score.
+ * Within each sentiment band, Elo scores are linearly mapped to the band range.
+ * Same Elo = same display score. Multiple places can share a score.
+ */
+export function computeDisplayScores(
+  ratings: UserPlaceRating[]
+): Map<string, number> {
+  const result = new Map<string, number>();
+  const bySentiment: Record<Sentiment, UserPlaceRating[]> = {
+    liked: [],
+    fine: [],
+    disliked: [],
+  };
+
+  for (const r of ratings) {
+    bySentiment[r.sentiment].push(r);
+  }
+
+  for (const sentiment of ["liked", "fine", "disliked"] as Sentiment[]) {
+    const group = bySentiment[sentiment];
+    const [lo, hi] = SCORE_BANDS[sentiment];
+
+    if (group.length === 0) continue;
+
+    if (group.length === 1) {
+      // Single place gets midpoint of band
+      result.set(group[0].id, Math.round(((lo + hi) / 2) * 10) / 10);
+      continue;
+    }
+
+    const elos = group.map((r) => r.score);
+    const minElo = Math.min(...elos);
+    const maxElo = Math.max(...elos);
+    const eloRange = maxElo - minElo;
+
+    for (const r of group) {
+      let displayScore: number;
+      if (eloRange === 0) {
+        // All same score → midpoint
+        displayScore = (lo + hi) / 2;
+      } else {
+        // Linear interpolation: lowest Elo → lo, highest Elo → hi
+        const t = (r.score - minElo) / eloRange;
+        displayScore = lo + t * (hi - lo);
+      }
+      result.set(r.id, Math.round(displayScore * 10) / 10);
+    }
+  }
+
+  return result;
+}
 
 export function expectedScore(ratingA: number, ratingB: number): number {
   return 1 / (1 + Math.pow(10, (ratingB - ratingA) / 400));

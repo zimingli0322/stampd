@@ -5,10 +5,16 @@ import { useRouter } from "next/navigation";
 import type { SearchPlaceResult, Sentiment, VisitDetails, Place, UserPlaceRating } from "@/lib/types";
 import { INITIAL_SCORES } from "@/lib/types";
 import { loadState, saveState } from "@/lib/storage";
+import { updateScores, recomputeRanks } from "@/lib/ranking";
 import SearchStep from "./SearchStep";
 import SentimentStep from "./SentimentStep";
 import DetailsStep from "./DetailsStep";
+import PairwiseStep from "./PairwiseStep";
+import type { ComparisonResult } from "./PairwiseStep";
 import ResultStep from "./ResultStep";
+
+// Steps: 0=Search, 1=Sentiment, 2=Details, 3=Pairwise, 4=Result
+const TOTAL_STEPS = 5;
 
 type AddPlaceModalProps = {
   open: boolean;
@@ -26,6 +32,7 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
   const [createdPlace, setCreatedPlace] = useState<Place | null>(null);
   const [createdRating, setCreatedRating] = useState<UserPlaceRating | null>(null);
   const [calculatedRank, setCalculatedRank] = useState<number | null>(null);
+  const [pairwiseCandidates, setPairwiseCandidates] = useState<{ rating: UserPlaceRating; place: Place }[]>([]);
 
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -57,6 +64,7 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
     setCreatedPlace(null);
     setCreatedRating(null);
     setCalculatedRank(null);
+    setPairwiseCandidates([]);
     onClose();
   };
 
@@ -78,15 +86,13 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
     return () => window.removeEventListener("keydown", handleEscape);
   }, [open, currentStep]);
 
-  // Persist place and rating to LocalStorage
+  // Persist place and rating, then decide: pairwise or straight to result
   const persistPlaceAndAdvance = (newDetails: Partial<VisitDetails>) => {
     if (!selectedPlace || !selectedSentiment) return;
 
-    // Generate UUIDs
     const placeId = crypto.randomUUID();
     const ratingId = crypto.randomUUID();
 
-    // Create Place object from selectedPlace
     const newPlace: Place = {
       id: placeId,
       source: selectedPlace.externalId ? "grabmaps" : "custom",
@@ -103,11 +109,10 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
       createdAt: new Date().toISOString(),
     };
 
-    // Create UserPlaceRating
     const score = INITIAL_SCORES[selectedSentiment];
     const newRating: UserPlaceRating = {
       id: ratingId,
-      userId: "",  // Will be set from state below
+      userId: "",
       placeId: placeId,
       city: "Singapore",
       sentiment: selectedSentiment,
@@ -126,41 +131,120 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
       updatedAt: new Date().toISOString(),
     };
 
-    // Load current state, add new entities, recalculate ranks
+    // Load state, add entities
     const currentState = loadState();
     newRating.userId = currentState.currentUserId;
     currentState.places[placeId] = newPlace;
     currentState.ratings[ratingId] = newRating;
 
-    // Recalculate ranks: sort all user's ratings by score descending, assign rank
+    // Recompute ranks with initial score
     const userRatings = Object.values(currentState.ratings)
-      .filter(r => r.userId === currentState.currentUserId)
-      .sort((a, b) => b.score - a.score);
+      .filter(r => r.userId === currentState.currentUserId);
+    const ranked = recomputeRanks(userRatings);
+    ranked.forEach(r => { currentState.ratings[r.id] = r; });
 
-    userRatings.forEach((r, index) => {
-      r.rank = index + 1;
-    });
-
-    const rank = newRating.rank!;
-
-    // Save state
+    const rank = currentState.ratings[ratingId].rank!;
     saveState(currentState);
 
-    // Call success callback if provided (allows page.tsx to refresh)
-    if (onSuccess) {
-      onSuccess();
-    }
+    if (onSuccess) onSuccess();
 
-    // Save to component state for ResultStep
     setCreatedPlace(newPlace);
-    setCreatedRating(newRating);
+    setCreatedRating(currentState.ratings[ratingId]);
     setCalculatedRank(rank);
 
-    // Advance to step 3
+    // Check if there are existing places to compare against
+    const existingRatings = userRatings.filter(r => r.id !== ratingId);
+    if (existingRatings.length === 0) {
+      // No comparisons possible — skip to result
+      setCurrentStep(4);
+      return;
+    }
+
+    // Pass full sorted list (by rank asc) for adaptive binary search
+    const sortedWithPlaces = existingRatings
+      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999))
+      .map(r => ({ rating: r, place: currentState.places[r.placeId] }))
+      .filter(c => c.place);
+
+    if (sortedWithPlaces.length === 0) {
+      setCurrentStep(4);
+      return;
+    }
+
+    setPairwiseCandidates(sortedWithPlaces);
     setCurrentStep(3);
   };
 
+  // Handle pairwise completion — apply Elo updates
+  const handlePairwiseComplete = (compResults: ComparisonResult[]) => {
+    if (!createdRating) return;
+
+    const currentState = loadState();
+    const now = new Date().toISOString();
+
+    for (const result of compResults) {
+      const comparison = {
+        id: crypto.randomUUID(),
+        userId: currentState.currentUserId,
+        city: "Singapore" as const,
+        ratingAId: createdRating.id,
+        ratingBId: result.opponentRatingId,
+        winnerRatingId: undefined as string | undefined,
+        loserRatingId: undefined as string | undefined,
+        skipped: result.winner === "skip",
+        createdAt: now,
+      };
+
+      if (result.winner === "tie") {
+        // "Too tough" — give new place the same score as opponent
+        const opponentRating = currentState.ratings[result.opponentRatingId];
+        if (opponentRating) {
+          currentState.ratings[createdRating.id] = {
+            ...currentState.ratings[createdRating.id],
+            score: opponentRating.score,
+            updatedAt: now,
+          };
+        }
+      } else if (result.winner !== "skip") {
+        const winnerId = result.winner === "new" ? createdRating.id : result.opponentRatingId;
+        const loserId = result.winner === "new" ? result.opponentRatingId : createdRating.id;
+        comparison.winnerRatingId = winnerId;
+        comparison.loserRatingId = loserId;
+
+        const winnerRating = currentState.ratings[winnerId];
+        const loserRating = currentState.ratings[loserId];
+
+        if (winnerRating && loserRating) {
+          const { winnerScore, loserScore } = updateScores(winnerRating, loserRating);
+          currentState.ratings[winnerId] = { ...winnerRating, score: winnerScore, updatedAt: now };
+          currentState.ratings[loserId] = { ...loserRating, score: loserScore, updatedAt: now };
+        }
+      }
+
+      currentState.comparisons[comparison.id] = comparison;
+    }
+
+    // Recompute all ranks
+    const userRatings = Object.values(currentState.ratings)
+      .filter(r => r.userId === currentState.currentUserId);
+    const ranked = recomputeRanks(userRatings);
+    ranked.forEach(r => { currentState.ratings[r.id] = r; });
+
+    const finalRank = currentState.ratings[createdRating.id]?.rank ?? 1;
+    saveState(currentState);
+
+    if (onSuccess) onSuccess();
+
+    setCreatedRating(currentState.ratings[createdRating.id]);
+    setCalculatedRank(finalRank);
+    setCurrentStep(4);
+  };
+
   if (!open) return null;
+
+  // Map step dots: show 5 steps but visually collapse to 4 dots
+  // (pairwise and result share visual progress since pairwise is optional)
+  const dotSteps = [0, 1, 2, 3, 4];
 
   return (
     <div
@@ -188,7 +272,7 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
 
         {/* Step progress dots */}
         <div className="flex items-center justify-center gap-2 pt-6 pb-4">
-          {[0, 1, 2, 3].map((step) => (
+          {dotSteps.map((step) => (
             <div
               key={step}
               className={`w-2 h-2 rounded-full transition-all ${
@@ -242,8 +326,6 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
               placeName={selectedPlace.name}
               onSelect={(sentiment) => {
                 setSelectedSentiment(sentiment);
-                // Auto-advance is handled inside SentimentStep via setTimeout
-                // This callback just saves state; step advance happens after delay
                 setTimeout(() => setCurrentStep(2), 400);
               }}
             />
@@ -261,21 +343,27 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
               }}
             />
           )}
-          {currentStep === 3 && createdPlace && createdRating && calculatedRank && (
+          {currentStep === 3 && createdRating && createdPlace && pairwiseCandidates.length > 0 && (
+            <PairwiseStep
+              newRating={createdRating}
+              newPlace={createdPlace}
+              sortedExisting={pairwiseCandidates}
+              onComplete={handlePairwiseComplete}
+            />
+          )}
+          {currentStep === 4 && createdPlace && createdRating && calculatedRank && (
             <ResultStep
               rank={calculatedRank}
               place={createdPlace}
               rating={createdRating}
               onViewRankings={() => {
                 router.push('/rankings');
-                onClose();
+                handleConfirmedClose();
               }}
               onSeeOnMap={() => {
-                onClose();
-                // Map will re-render with new pin via state refresh in page.tsx
+                handleConfirmedClose();
               }}
               onAddAnother={() => {
-                // Reset modal to step 0
                 setCurrentStep(0);
                 setSelectedPlace(null);
                 setSelectedSentiment(null);
@@ -283,6 +371,7 @@ export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModa
                 setCreatedPlace(null);
                 setCreatedRating(null);
                 setCalculatedRank(null);
+                setPairwiseCandidates([]);
               }}
             />
           )}

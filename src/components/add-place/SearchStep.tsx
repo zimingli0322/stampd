@@ -14,7 +14,7 @@ export default function SearchStep({ onNext }: SearchStepProps) {
   const [error, setError] = useState<string | null>(null);
   const [selectedResult, setSelectedResult] = useState<SearchPlaceResult | null>(null);
 
-  // Debounced search effect
+  // Debounced search effect with abort support
   useEffect(() => {
     // Reset if query is empty or too short
     if (query.length < 2) {
@@ -28,11 +28,14 @@ export default function SearchStep({ onNext }: SearchStepProps) {
     setLoading(true);
     setError(null);
 
-    // Debounce timer
+    const controller = new AbortController();
+
+    // Reduced debounce for snappier feel
     const timer = setTimeout(async () => {
       try {
         const response = await fetch(
-          `/api/grab/search?keyword=${encodeURIComponent(query)}&country=SGP&location=1.3521,103.8198&limit=8`
+          `/api/grab/search?keyword=${encodeURIComponent(query)}&country=SGP&location=1.3521,103.8198&limit=8`,
+          { signal: controller.signal }
         );
 
         if (!response.ok) {
@@ -43,14 +46,18 @@ export default function SearchStep({ onNext }: SearchStepProps) {
         setResults(data.results || []);
         setLoading(false);
       } catch (err) {
+        if ((err as Error).name === "AbortError") return;
         setError("Search is taking a moment. Try again.");
         setLoading(false);
         setResults([]);
       }
-    }, 300);
+    }, 3000);
 
-    // Cleanup: cancel timer if query changes before timer fires
-    return () => clearTimeout(timer);
+    // Cleanup: cancel timer and abort in-flight request
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query]);
 
   const handleResultClick = (result: SearchPlaceResult) => {
@@ -164,15 +171,21 @@ export default function SearchStep({ onNext }: SearchStepProps) {
 
       {/* No results state */}
       {!loading && !error && query.length >= 2 && results.length === 0 && (
-        <div className="mt-4 text-center">
-          <p className="text-sm text-muted mb-2">No exact match found.</p>
-          <button
-            onClick={handleAddCustomPlace}
-            className="text-sm font-medium text-foreground underline underline-offset-4 hover:opacity-70 transition-opacity"
-          >
-            Add as custom place
-          </button>
-        </div>
+        <p className="text-xs text-muted mt-3 text-center">No exact match found.</p>
+      )}
+
+      {/* Always show custom place option when query has text */}
+      {query.length >= 2 && (
+        <button
+          onClick={handleAddCustomPlace}
+          className="w-full mt-3 flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-border hover:border-foreground/30 hover:bg-black/[0.02] transition-colors text-left"
+        >
+          <span className="w-6 h-6 rounded-full bg-black/5 flex items-center justify-center text-xs text-muted">+</span>
+          <div>
+            <p className="text-sm font-medium text-foreground">Add &ldquo;{query}&rdquo; as custom place</p>
+            <p className="text-[11px] text-muted">Skip search, add it manually</p>
+          </div>
+        </button>
       )}
 
       {/* Next button */}
