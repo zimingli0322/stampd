@@ -7,7 +7,7 @@ import { computeArchetype } from "@/lib/archetypes";
 import { computeDisplayScores } from "@/lib/ranking";
 import type { AppState, UserPlaceRating, Place } from "@/lib/types";
 import { SENTIMENT_COLORS } from "@/lib/types";
-import HeatprintMap from "@/components/wrapped/HeatprintMap";
+import TasteTrailMap from "@/components/wrapped/TasteTrailMap";
 
 /* ─── Archetype copy ─── */
 
@@ -240,9 +240,6 @@ export default function WrappedPage() {
       displayScores: computeDisplayScores(userRatings),
       top5: userRatings.slice(0, 5),
       stats: computeStats(userRatings, state.places),
-      mapPins: userRatings
-        .filter((r) => state.places[r.placeId])
-        .map((r) => ({ rating: r, place: state.places[r.placeId] })),
       totalPlaces: userRatings.length,
       userName:
         state.users[state.currentUserId]?.displayName ?? "You",
@@ -287,7 +284,6 @@ export default function WrappedPage() {
     archetype,
     top5,
     stats,
-    mapPins,
     totalPlaces,
     userName,
     displayScores,
@@ -518,51 +514,16 @@ export default function WrappedPage() {
           </div>
         </Card>
 
-        {/* ── Card 6: Heatprint ── */}
+        {/* ── Card 6: Taste Trail ── */}
         <section
-          className="h-[calc(100vh-3.5rem)] snap-start snap-always flex flex-col items-center justify-center relative overflow-hidden"
+          className="h-[calc(100vh-3.5rem)] snap-start snap-always relative overflow-hidden"
           style={{ backgroundColor: "#0a0a0a" }}
         >
-          <div className="relative z-10 text-center w-full max-w-4xl px-6">
-            <p
-              className="wrapped-animate anim-fade-up text-[11px] font-semibold uppercase tracking-[0.4em] text-white/30 mb-8"
-              style={{ animationDelay: "0.1s", fontFamily: "var(--font-syne)" }}
-            >
-              Your Heatprint
-            </p>
-            <div
-              className="wrapped-animate anim-scale-in rounded-2xl overflow-hidden h-[55vh] border border-white/[0.08]"
-              style={{ animationDelay: "0.3s" }}
-            >
-              <HeatprintMap pins={mapPins} />
-            </div>
-            <div
-              className="wrapped-animate anim-fade-up flex items-center justify-center gap-6 mt-5 text-xs text-white/25"
-              style={{ animationDelay: "0.6s" }}
-            >
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: SENTIMENT_COLORS.liked }}
-                />
-                Liked
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: SENTIMENT_COLORS.fine }}
-                />
-                Fine
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: SENTIMENT_COLORS.disliked }}
-                />
-                Disliked
-              </span>
-            </div>
-          </div>
+          <TasteTrailMap
+            stops={top5
+              .filter((r) => state.places[r.placeId])
+              .map((r) => ({ rating: r, place: state.places[r.placeId] }))}
+          />
         </section>
 
         {/* ── Card 7: Outro ── */}

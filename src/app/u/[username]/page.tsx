@@ -14,6 +14,7 @@ import type {
   UserPlaceRating,
   Place,
 } from "@/lib/types";
+import HeatprintMap from "@/components/wrapped/HeatprintMap";
 
 /* ─── Archetype taglines (shared with wrapped) ─── */
 
@@ -358,6 +359,22 @@ export default function PublicProfilePage({
                     {archetype}
                   </span>
                 )}
+              </div>
+            </div>
+          )}
+
+          {/* Heatprint Map */}
+          {profileRatings.length > 0 && (
+            <div className="mb-8">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
+                {isCurrentUser ? "Your" : `${profileUser.displayName}'s`} Map
+              </h2>
+              <div className="rounded-2xl overflow-hidden h-[50vh] border border-border">
+                <HeatprintMap
+                  pins={profileRatings
+                    .filter((r) => state.places[r.placeId])
+                    .map((r) => ({ rating: r, place: state.places[r.placeId] }))}
+                />
               </div>
             </div>
           )}

@@ -8,6 +8,7 @@ import AddPlaceModal from "@/components/add-place/AddPlaceModal";
 const NAV_ITEMS = [
   { href: "/", label: "Map" },
   { href: "/rankings", label: "Rankings" },
+  { href: "/discover", label: "Discover" },
   { href: "/wrapped", label: "Wrapped" },
   { href: "/friends", label: "Friends" },
 ];
