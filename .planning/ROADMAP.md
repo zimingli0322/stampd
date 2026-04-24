@@ -69,7 +69,7 @@ Plans:
 **UI hint**: yes
 
 Plans:
-- [ ] 03-01-PLAN.md — Modal shell + search step with GrabMaps integration and custom place fallback
+- [x] 03-01-PLAN.md — Modal shell + search step with GrabMaps integration and custom place fallback
 - [ ] 03-02-PLAN.md — Sentiment selection (auto-advance) + optional details (labels, note, date, companions)
 - [ ] 03-03-PLAN.md — Result display with rank + state persistence to LocalStorage
 
@@ -132,7 +132,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 |-------|----------------|--------|-----------|
 | 1. Foundation & Data Layer | 3/3 | Complete | 2026-04-24 |
 | 2. Map & Pins | 3/3 | Complete | 2026-04-24 |
-| 3. Place Capture | 0/3 | Planned | - |
+| 3. Place Capture | 1/3 | In Progress | - |
 | 4. Ranking Engine | 0/3 | Not started | - |
 | 5. Singapore Wrapped | 0/3 | Not started | - |
 | 6. Social & Profiles | 0/2 | Not started | - |

@@ -17,8 +17,8 @@ Requirements for hackathon prototype. Each maps to roadmap phases.
 
 ### Place Capture
 
-- [ ] **CAPT-01**: User can search for Singapore places via GrabMaps keyword search API
-- [ ] **CAPT-02**: User can add a custom place when no search result matches
+- [x] **CAPT-01**: User can search for Singapore places via GrabMaps keyword search API
+- [x] **CAPT-02**: User can add a custom place when no search result matches
 - [ ] **CAPT-03**: User rates place with initial sentiment: liked, fine, or disliked
 - [ ] **CAPT-04**: User can optionally add companions, labels, notes, favorite activity, visit date, and photos
 - [ ] **CAPT-05**: User can select from 4 label categories: Good For, Vibe, Expressive, Activity
@@ -109,8 +109,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MAP-03 | Phase 2 | Pending |
 | MAP-04 | Phase 2 | Pending |
 | MAP-05 | Phase 2 | Pending |
-| CAPT-01 | Phase 3 | Pending |
-| CAPT-02 | Phase 3 | Pending |
+| CAPT-01 | Phase 3 | Complete |
+| CAPT-02 | Phase 3 | Complete |
 | CAPT-03 | Phase 3 | Pending |
 | CAPT-04 | Phase 3 | Pending |
 | CAPT-05 | Phase 3 | Pending |
