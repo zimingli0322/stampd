@@ -224,8 +224,60 @@ const seedPlaces: SeedPlace[] = [
   },
 ];
 
+/* ─── Friend ratings (index = seedPlace index, null = didn't visit) ─── */
+
+type FriendSeedRating = {
+  placeIndex: number;
+  sentiment: Sentiment;
+  labels: string[];
+  rank: number;
+  score: number;
+};
+
+const friendRatings: Record<string, FriendSeedRating[]> = {
+  "friend-maya": [
+    // Cafe Cartographer — loves cafes, cozy spots, calm vibes
+    { placeIndex: 3, sentiment: "liked", labels: ["Cozy", "Work session", "Long hang"], rank: 1, score: 1610 },
+    { placeIndex: 0, sentiment: "liked", labels: ["Calm", "Solo wander", "Main character walk"], rank: 2, score: 1580 },
+    { placeIndex: 2, sentiment: "liked", labels: ["Learn", "Calm", "Long hang"], rank: 3, score: 1555 },
+    { placeIndex: 6, sentiment: "liked", labels: ["Weirdly charming", "Take photos", "Cozy"], rank: 4, score: 1530 },
+    { placeIndex: 4, sentiment: "liked", labels: ["Long hang", "Calm", "Friends"], rank: 5, score: 1510 },
+    { placeIndex: 9, sentiment: "liked", labels: ["Calm", "Scenic", "Solo wander"], rank: 6, score: 1490 },
+    { placeIndex: 8, sentiment: "fine", labels: ["Screenshot-worthy", "Quick stop"], rank: 7, score: 1240 },
+    { placeIndex: 12, sentiment: "fine", labels: ["Chaotic", "Once was enough"], rank: 8, score: 1220 },
+    { placeIndex: 10, sentiment: "fine", labels: ["Chaotic", "Late night"], rank: 9, score: 1200 },
+    { placeIndex: 13, sentiment: "fine", labels: ["Quick stop", "Chaotic"], rank: 10, score: 1190 },
+  ],
+  "friend-jun": [
+    // Hawker Loyalist — loves hawker centres, food, local favorites
+    { placeIndex: 1, sentiment: "liked", labels: ["Local favorite", "Eat", "Worth the queue"], rank: 1, score: 1630 },
+    { placeIndex: 7, sentiment: "liked", labels: ["Local favorite", "Eat", "Worth the queue"], rank: 2, score: 1600 },
+    { placeIndex: 10, sentiment: "liked", labels: ["Eat", "Late night", "Local favorite"], rank: 3, score: 1570 },
+    { placeIndex: 3, sentiment: "liked", labels: ["Eat", "Cozy", "Worth the queue"], rank: 4, score: 1540 },
+    { placeIndex: 4, sentiment: "liked", labels: ["Friends", "Long hang", "Eat"], rank: 5, score: 1520 },
+    { placeIndex: 6, sentiment: "fine", labels: ["Friends", "Quick stop"], rank: 6, score: 1240 },
+    { placeIndex: 0, sentiment: "fine", labels: ["Calm", "Walk"], rank: 7, score: 1220 },
+    { placeIndex: 13, sentiment: "fine", labels: ["Quick stop", "Weirdly charming"], rank: 8, score: 1200 },
+    { placeIndex: 11, sentiment: "fine", labels: ["Luxe", "Once was enough"], rank: 9, score: 1180 },
+    { placeIndex: 12, sentiment: "disliked", labels: ["Chaotic", "Once was enough"], rank: 10, score: 920 },
+  ],
+  "friend-priya": [
+    // Viewpoint Collector — loves scenic spots, photography, skylines
+    { placeIndex: 5, sentiment: "liked", labels: ["Iconic", "Scenic", "Screenshot-worthy"], rank: 1, score: 1620 },
+    { placeIndex: 4, sentiment: "liked", labels: ["Scenic", "Take photos", "Long hang"], rank: 2, score: 1590 },
+    { placeIndex: 11, sentiment: "liked", labels: ["Screenshot-worthy", "Scenic", "Luxe"], rank: 3, score: 1565 },
+    { placeIndex: 9, sentiment: "liked", labels: ["Scenic", "Main character walk", "Take photos"], rank: 4, score: 1540 },
+    { placeIndex: 0, sentiment: "liked", labels: ["Walk", "Scenic", "Calm"], rank: 5, score: 1520 },
+    { placeIndex: 8, sentiment: "liked", labels: ["Screenshot-worthy", "Surprisingly elite"], rank: 6, score: 1500 },
+    { placeIndex: 2, sentiment: "liked", labels: ["Learn", "Screenshot-worthy", "Calm"], rank: 7, score: 1485 },
+    { placeIndex: 6, sentiment: "fine", labels: ["Take photos", "Weirdly charming"], rank: 8, score: 1235 },
+    { placeIndex: 1, sentiment: "fine", labels: ["Local favorite", "Quick stop"], rank: 9, score: 1210 },
+    { placeIndex: 12, sentiment: "fine", labels: ["Iconic", "Once was enough"], rank: 10, score: 1195 },
+  ],
+};
+
 // Bump this when seed data changes to force re-seed on next load
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 export function createSeedState(): AppState {
   const now = new Date().toISOString();
@@ -276,6 +328,33 @@ export function createSeedState(): AppState {
   friends.forEach((f) => {
     users[f.id] = f;
   });
+
+  // Add friend ratings (they rate the same seed places)
+  for (const [friendId, friendRats] of Object.entries(friendRatings)) {
+    friendRats.forEach((fr, i) => {
+      const placeId = `place-seed-${fr.placeIndex + 1}`;
+      const ratingId = `rating-${friendId}-${i + 1}`;
+      ratings[ratingId] = {
+        id: ratingId,
+        userId: friendId,
+        placeId,
+        city: "Singapore",
+        sentiment: fr.sentiment,
+        score: fr.score,
+        rank: fr.rank,
+        details: {
+          companions: [],
+          labels: fr.labels,
+          customLabels: [],
+          visitDate: "2026-02-15",
+          photos: [],
+        },
+        isPublic: true,
+        createdAt: now,
+        updatedAt: now,
+      };
+    });
+  }
 
   return {
     version: 1,
