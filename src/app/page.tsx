@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
 import Nav from "@/components/Nav";
 import PlaceMap from "@/components/map/PlaceMap";
 import { loadState } from "@/lib/storage";
@@ -106,9 +107,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          <button className="w-full bg-foreground text-background rounded-xl py-3 text-sm font-semibold hover:opacity-90 transition-opacity">
+          <Link
+            href="/wrapped"
+            className="block w-full bg-foreground text-background rounded-xl py-3 text-sm font-semibold hover:opacity-90 transition-opacity text-center"
+          >
             Generate Singapore Wrapped →
-          </button>
+          </Link>
         </aside>
       </main>
     </>
