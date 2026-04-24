@@ -25,7 +25,7 @@ export default function Nav({ onPlaceAdded }: NavProps = {}) {
     <header className="bg-nav-bg border-b border-border sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
         <Link href="/" className="font-bold text-lg tracking-tight">
-          PlacePrint
+          Stampd
         </Link>
 
         <nav className="flex items-center gap-1">

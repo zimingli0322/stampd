@@ -19,7 +19,7 @@ const syne = Syne({
 });
 
 export const metadata: Metadata = {
-  title: "PlacePrint",
+  title: "Stampd",
   description: "Your city. Your taste. Mapped.",
 };
 

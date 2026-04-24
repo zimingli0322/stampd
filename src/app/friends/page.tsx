@@ -5,7 +5,114 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 import { loadState } from "@/lib/storage";
 import { computeTasteMatch } from "@/lib/matching";
-import type { AppState, FriendProfile, UserPlaceRating } from "@/lib/types";
+import type { AppState, FriendProfile, UserPlaceRating, Sentiment } from "@/lib/types";
+import { SENTIMENT_COLORS } from "@/lib/types";
+
+type FeedItem = {
+  friend: FriendProfile;
+  rating: UserPlaceRating;
+  placeName: string;
+  neighborhood?: string;
+  timeAgo: string;
+};
+
+function hashCode(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function generateTimeAgo(ratingId: string, index: number): string {
+  const h = hashCode(ratingId);
+  const bucket = (h + index) % 12;
+  if (bucket < 2) return `${bucket + 1}h ago`;
+  if (bucket < 4) return `${bucket + 3}h ago`;
+  if (bucket === 4) return "Yesterday";
+  if (bucket < 7) return `${bucket - 3}d ago`;
+  if (bucket < 9) return `${bucket - 4}d ago`;
+  return `${bucket - 3}d ago`;
+}
+
+function sentimentVerb(s: Sentiment): string {
+  return s === "liked" ? "loved" : s === "fine" ? "visited" : "wasn't into";
+}
+
+function FriendFeed({ state, friends }: { state: AppState; friends: FriendProfile[] }) {
+  const feedItems = useMemo(() => {
+    const items: FeedItem[] = [];
+    friends.forEach((friend) => {
+      const ratings = Object.values(state.ratings)
+        .filter((r) => r.userId === friend.id)
+        .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+      // Pick top-ranked and some mid-ranked for variety
+      const picks = [
+        ...ratings.slice(0, 3),
+        ...ratings.filter((_, i) => i >= 3 && i % 7 === 0).slice(0, 2),
+      ];
+      picks.forEach((rating, i) => {
+        const place = state.places[rating.placeId];
+        if (!place) return;
+        items.push({
+          friend,
+          rating,
+          placeName: place.name,
+          neighborhood: place.neighborhood,
+          timeAgo: generateTimeAgo(rating.id, i),
+        });
+      });
+    });
+    // Sort by timeAgo bucket (shorter = more recent)
+    return items.sort((a, b) => {
+      const aH = parseInt(a.timeAgo) || 99;
+      const bH = parseInt(b.timeAgo) || 99;
+      return aH - bH;
+    }).slice(0, 12);
+  }, [state, friends]);
+
+  if (feedItems.length === 0) return null;
+
+  return (
+    <div className="mt-8 pt-6 border-t border-border">
+      <h2 className="text-sm font-bold mb-1">Recent Activity</h2>
+      <p className="text-xs text-muted mb-4">What your friends have been ranking</p>
+      <div className="space-y-1">
+        {feedItems.map((item, i) => (
+          <Link
+            key={`${item.rating.id}-${i}`}
+            href={`/u/${item.friend.username}`}
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-black/[0.03] transition-colors group"
+          >
+            <div
+              className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
+              style={{ backgroundColor: item.friend.avatarColor }}
+            >
+              {item.friend.displayName[0]}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm truncate">
+                <span className="font-medium">{item.friend.displayName}</span>
+                {" "}
+                <span className="text-muted">{sentimentVerb(item.rating.sentiment)}</span>
+                {" "}
+                <span className="font-medium">{item.placeName}</span>
+              </p>
+              <p className="text-[11px] text-muted truncate">
+                {item.neighborhood ? `${item.neighborhood} · ` : ""}Ranked #{item.rating.rank}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className="inline-block w-2 h-2 rounded-full"
+                style={{ backgroundColor: SENTIMENT_COLORS[item.rating.sentiment] }}
+              />
+              <span className="text-[11px] text-muted tabular-nums">{item.timeAgo}</span>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function FriendsPage() {
   const [state, setState] = useState<AppState | null>(null);
@@ -118,6 +225,9 @@ export default function FriendsPage() {
                 );
               })}
           </div>
+
+          {/* Friend activity feed */}
+          <FriendFeed state={state} friends={friends} />
 
           {/* Your profile link */}
           <div className="mt-8 pt-6 border-t border-border">

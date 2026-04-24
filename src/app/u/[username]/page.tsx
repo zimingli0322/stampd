@@ -1,12 +1,13 @@
 "use client";
 
-import { use, useEffect, useState, useMemo } from "react";
+import { use, useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { loadState } from "@/lib/storage";
 import { computeArchetype } from "@/lib/archetypes";
 import { computeDisplayScores } from "@/lib/ranking";
 import { computeTasteMatch } from "@/lib/matching";
+import { buildTasteProfile, scorePlaces, type ScoreBreakdown } from "@/lib/recommend";
 import type {
   AppState,
   FriendProfile,
@@ -64,6 +65,200 @@ function SentimentDot({ sentiment }: { sentiment: string }) {
         : "bg-disliked";
   return (
     <span className={`inline-block w-2 h-2 rounded-full ${color}`} />
+  );
+}
+
+/* ─── Go Together Recommendations ─── */
+
+type GoTogetherPlace = {
+  name: string;
+  neighborhood?: string;
+  category?: string;
+  combinedFit: number;
+  breakdown: ScoreBreakdown;
+};
+
+const GO_TOGETHER_CATEGORIES: {
+  key: string;
+  label: string;
+  keywords: string[];
+}[] = [
+  {
+    key: "food",
+    label: "Food",
+    keywords: ["restaurant", "hawker centre", "cafe brunch", "local food"],
+  },
+  {
+    key: "drinks",
+    label: "Drinks",
+    keywords: ["bar cocktail", "rooftop bar", "wine bar", "craft beer"],
+  },
+  {
+    key: "activity",
+    label: "Activity",
+    keywords: ["park nature", "museum gallery", "attraction", "waterfront walk"],
+  },
+];
+
+function GoTogetherSection({
+  state,
+  currentUserRatings,
+  friendRatings,
+  friendName,
+}: {
+  state: AppState;
+  currentUserRatings: UserPlaceRating[];
+  friendRatings: UserPlaceRating[];
+  friendName: string;
+}) {
+  const [results, setResults] = useState<Record<string, GoTogetherPlace[]>>({});
+  const [loading, setLoading] = useState(true);
+
+  const userProfile = useMemo(
+    () => buildTasteProfile(currentUserRatings, state.places),
+    [currentUserRatings, state.places]
+  );
+  const friendProfile = useMemo(
+    () => buildTasteProfile(friendRatings, state.places),
+    [friendRatings, state.places]
+  );
+
+  // Midpoint between both users' taste centroids
+  const midLat = (userProfile.centroidLat + friendProfile.centroidLat) / 2;
+  const midLng = (userProfile.centroidLng + friendProfile.centroidLng) / 2;
+
+  const existingNames = useMemo(() => {
+    return new Set(Object.values(state.places).map((p) => p.name.toLowerCase()));
+  }, [state.places]);
+
+  const fetchRecs = useCallback(async () => {
+    setLoading(true);
+    const catResults: Record<string, GoTogetherPlace[]> = {};
+
+    const fetches = GO_TOGETHER_CATEGORIES.map(async (cat) => {
+      const keyword = cat.keywords[0];
+      try {
+        const res = await fetch(
+          `/api/grab/nearby?keyword=${encodeURIComponent(keyword)}&location=${midLat},${midLng}&limit=10`
+        );
+        if (!res.ok) return { key: cat.key, places: [] };
+        const data = await res.json();
+        type RawPlace = { name: string; lat: number; lng: number; category?: string; businessType?: string; neighborhood?: string };
+        const raw: RawPlace[] = (data.results ?? []).filter(
+          (p: RawPlace) => !existingNames.has(p.name.toLowerCase())
+        );
+
+        // Score against BOTH profiles, pick places where both score well
+        const scoredUser = scorePlaces(raw, userProfile, state);
+        const scoredFriend = scorePlaces(raw, friendProfile, state);
+
+        const combined = scoredUser.map((su, i) => {
+          const sf = scoredFriend[i];
+          const uScore = su.breakdown.total;
+          const fScore = sf.breakdown.total;
+          // Weighted average favoring the higher scorer + overlap bonus when both score well
+          const base = Math.max(uScore, fScore) * 0.7 + Math.min(uScore, fScore) * 0.3;
+          const overlapBonus = Math.min(uScore, fScore) > 40 ? 15 : 5;
+          const combinedFit = Math.min(Math.round(base + overlapBonus), 96);
+          return {
+            name: su.name,
+            neighborhood: su.neighborhood,
+            category: su.category,
+            combinedFit,
+            breakdown: su.breakdown,
+          };
+        });
+
+        combined.sort((a, b) => b.combinedFit - a.combinedFit);
+        return { key: cat.key, places: combined.slice(0, 3) };
+      } catch {
+        return { key: cat.key, places: [] };
+      }
+    });
+
+    const settled = await Promise.allSettled(fetches);
+    for (const r of settled) {
+      if (r.status === "fulfilled") {
+        catResults[r.value.key] = r.value.places;
+      }
+    }
+    setResults(catResults);
+    setLoading(false);
+  }, [midLat, midLng, userProfile, friendProfile, state, existingNames]);
+
+  useEffect(() => {
+    fetchRecs();
+  }, [fetchRecs]);
+
+  return (
+    <div className="mb-8">
+      <h2
+        className="text-xs font-semibold uppercase tracking-wider text-muted mb-1"
+      >
+        Go Together
+      </h2>
+      <p className="text-xs text-muted mb-4">
+        Places you and {friendName} would both enjoy
+      </p>
+
+      {loading ? (
+        <div className="flex items-center justify-center py-8 gap-2">
+          <div className="w-4 h-4 border-2 border-muted border-t-foreground rounded-full animate-spin" />
+          <span className="text-xs text-muted">Finding spots for you two...</span>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {GO_TOGETHER_CATEGORIES.map((cat) => {
+            const places = results[cat.key] ?? [];
+            if (places.length === 0) return null;
+            return (
+              <div key={cat.key}>
+                <h3
+                  className="text-sm font-bold mb-2"
+                  style={{ fontFamily: "var(--font-syne)" }}
+                >
+                  {cat.label}
+                </h3>
+                <div className="space-y-2">
+                  {places.map((place, i) => (
+                    <div
+                      key={`${cat.key}-${i}`}
+                      className="bg-card-bg border border-border rounded-xl px-4 py-3 flex items-center gap-3"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm truncate">
+                          {place.name}
+                        </p>
+                        <p className="text-xs text-muted truncate">
+                          {[
+                            place.neighborhood,
+                            place.category
+                              ? place.category.charAt(0).toUpperCase() +
+                                place.category.slice(1)
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" \u00B7 ")}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p
+                          className="text-lg font-bold tabular-nums"
+                          style={{ fontFamily: "var(--font-syne)" }}
+                        >
+                          {place.combinedFit}%
+                        </p>
+                        <p className="text-[10px] text-muted">pair fit</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -361,6 +556,16 @@ export default function PublicProfilePage({
                 )}
               </div>
             </div>
+          )}
+
+          {/* Go Together — friend profiles only */}
+          {isFriend && !isCurrentUser && profileRatings.length > 0 && (
+            <GoTogetherSection
+              state={state}
+              currentUserRatings={currentUserRatings}
+              friendRatings={profileRatings}
+              friendName={profileUser.displayName}
+            />
           )}
 
           {/* Heatprint Map */}

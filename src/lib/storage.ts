@@ -47,3 +47,76 @@ export function hasExistingState(): boolean {
   if (typeof window === "undefined") return false;
   return localStorage.getItem(STORAGE_KEY) !== null;
 }
+
+export function deletePlace(state: AppState, ratingId: string): AppState {
+  const rating = state.ratings[ratingId];
+  if (!rating) return state;
+
+  const placeId = rating.placeId;
+  const newRatings = { ...state.ratings };
+  delete newRatings[ratingId];
+
+  // Remove comparisons referencing this rating
+  const newComparisons = { ...state.comparisons };
+  for (const [id, comp] of Object.entries(newComparisons)) {
+    if (
+      comp.ratingAId === ratingId ||
+      comp.ratingBId === ratingId
+    ) {
+      delete newComparisons[id];
+    }
+  }
+
+  // Remove place if no other ratings reference it
+  const otherRatingsForPlace = Object.values(newRatings).some(
+    (r) => r.placeId === placeId
+  );
+  const newPlaces = { ...state.places };
+  if (!otherRatingsForPlace) {
+    delete newPlaces[placeId];
+  }
+
+  // Recompute ranks for the current user
+  const userRatings = Object.values(newRatings)
+    .filter((r) => r.userId === state.currentUserId)
+    .sort((a, b) => b.score - a.score || a.createdAt.localeCompare(b.createdAt));
+
+  for (let i = 0; i < userRatings.length; i++) {
+    newRatings[userRatings[i].id] = { ...userRatings[i], rank: i + 1 };
+  }
+
+  const newState: AppState = {
+    ...state,
+    places: newPlaces,
+    ratings: newRatings,
+    comparisons: newComparisons,
+  };
+  saveState(newState);
+  return newState;
+}
+
+export function reorderRatings(
+  state: AppState,
+  orderedRatingIds: string[]
+): AppState {
+  const newRatings = { ...state.ratings };
+
+  // Assign scores in descending order to match the new rank order.
+  // Start from the max existing score, decrement so order is preserved.
+  const baseScore = 1500;
+  const step = 2;
+
+  for (let i = 0; i < orderedRatingIds.length; i++) {
+    const id = orderedRatingIds[i];
+    if (!newRatings[id]) continue;
+    newRatings[id] = {
+      ...newRatings[id],
+      rank: i + 1,
+      score: baseScore - i * step,
+    };
+  }
+
+  const newState: AppState = { ...state, ratings: newRatings };
+  saveState(newState);
+  return newState;
+}

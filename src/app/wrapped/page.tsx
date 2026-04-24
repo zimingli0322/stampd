@@ -533,7 +533,7 @@ export default function WrappedPage() {
               className="wrapped-animate anim-scale-in text-4xl sm:text-5xl font-extrabold text-white mb-4"
               style={{ animationDelay: "0.2s", fontFamily: "var(--font-syne)" }}
             >
-              PlacePrint
+              Stampd
             </p>
             <p
               className="wrapped-animate anim-fade-up text-white/20 text-sm tracking-[0.15em]"
