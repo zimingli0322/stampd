@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     }
 
     const data = await upstream.json();
-    const rawPlaces = data?.data?.places || [];
+    const rawPlaces = data?.places || [];
 
     const results: SearchPlaceResult[] = rawPlaces.map(
       (p: Record<string, unknown>) => ({
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
             p.administrative_areas as
               | Array<{ type: string; name: string }>
               | undefined
-          )?.find((a) => a.type === "neighborhood")?.name || undefined,
+          )?.find((a) => a.type.toLowerCase() === "neighborhood")?.name || undefined,
       })
     );
 
