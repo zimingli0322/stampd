@@ -18,6 +18,8 @@ export default function DetailsStep({
   onSkip,
 }: DetailsStepProps) {
   const [labels, setLabels] = useState<string[]>(initialDetails.labels || []);
+  const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
+  const [customByCategory, setCustomByCategory] = useState<Record<string, string[]>>({});
   const [note, setNote] = useState<string>(initialDetails.note || "");
   const [visitDate, setVisitDate] = useState<string>(
     initialDetails.visitDate || new Date().toISOString().split("T")[0]
@@ -32,6 +34,26 @@ export default function DetailsStep({
         ? prev.filter((l) => l !== label)
         : [...prev, label]
     );
+  };
+
+  const addCustomLabel = (category: string) => {
+    const value = customInputs[category]?.trim();
+    if (value && !labels.includes(value)) {
+      setLabels((prev) => [...prev, value]);
+      setCustomByCategory((prev) => ({
+        ...prev,
+        [category]: [...(prev[category] || []), value],
+      }));
+      setCustomInputs((prev) => ({ ...prev, [category]: "" }));
+    }
+  };
+
+  const removeCustomLabel = (category: string, label: string) => {
+    setLabels((prev) => prev.filter((l) => l !== label));
+    setCustomByCategory((prev) => ({
+      ...prev,
+      [category]: (prev[category] || []).filter((l) => l !== label),
+    }));
   };
 
   const handleNext = () => {
@@ -95,6 +117,44 @@ export default function DetailsStep({
                     </button>
                   );
                 })}
+                {/* Custom labels added to this category */}
+                {(customByCategory[category] || []).map((label) => (
+                  <button
+                    key={label}
+                    onClick={() => removeCustomLabel(category, label)}
+                    className="px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-colors bg-foreground text-background border-foreground"
+                    aria-pressed={true}
+                  >
+                    {label} &times;
+                  </button>
+                ))}
+                {/* Write your own input */}
+                <div className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={customInputs[category] || ""}
+                    onChange={(e) =>
+                      setCustomInputs((prev) => ({ ...prev, [category]: e.target.value }))
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addCustomLabel(category);
+                      }
+                    }}
+                    placeholder="Write your own"
+                    maxLength={30}
+                    className="w-28 px-3 py-1.5 rounded-full text-xs border border-dashed border-border text-foreground placeholder:text-muted/50 focus:outline-none focus:border-foreground/30 transition-colors"
+                  />
+                  {customInputs[category]?.trim() && (
+                    <button
+                      onClick={() => addCustomLabel(category)}
+                      className="w-6 h-6 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-bold shrink-0 hover:opacity-80 transition-opacity"
+                    >
+                      +
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ))}
