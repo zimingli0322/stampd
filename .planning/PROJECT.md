@@ -46,7 +46,8 @@ The complete add-place-and-rank loop must work end to end: search a place → ra
 - **Hackathon**: GrabMaps hackathon, Discover the City track (secondary: Smarter Places)
 - **Demo city**: Singapore only
 - **Timeline**: ~5 hours, ruthless prioritization required
-- **API key**: GrabMaps API key available, stored as `GRABMAPS_API_KEY` env var
+- **API key**: GrabMaps API key available (prefix `mcp_`), stored as `GRABMAPS_API_KEY` in `.env.local`
+- **MCP server**: GrabMaps MCP at `https://maps.grab.com/api/v1/mcp` — provides `search_places`, `nearby_search`, `get_directions` tools for development validation
 - **Prior art**: Beli (restaurant ranking app) — PlacePrint extends this concept to all place types
 - **Demo persona**: "Will" with 14 seeded places, archetype "Hidden-Gem Maximalist"
 - **Seeded friends**: Maya (Cafe Cartographer, 82% match), Jun (Hawker Loyalist, 68%), Priya (Viewpoint Collector, 74%)

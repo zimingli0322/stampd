@@ -1,7 +1,7 @@
 # Requirements: PlacePrint
 
 **Defined:** 2026-04-24
-**Core Value:** The complete add-place-and-rank loop must work end to end — search → rate → rank → see on map/list → generate Singapore Wrapped.
+**Core Value:** The complete add-place-and-rank loop must work end to end -- search -> rate -> rank -> see on map/list -> generate Singapore Wrapped.
 
 ## v1 Requirements
 
@@ -100,40 +100,40 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| MAP-01 | — | Pending |
-| MAP-02 | — | Pending |
-| MAP-03 | — | Pending |
-| MAP-04 | — | Pending |
-| MAP-05 | — | Pending |
-| CAPT-01 | — | Pending |
-| CAPT-02 | — | Pending |
-| CAPT-03 | — | Pending |
-| CAPT-04 | — | Pending |
-| CAPT-05 | — | Pending |
-| CAPT-06 | — | Pending |
-| RANK-01 | — | Pending |
-| RANK-02 | — | Pending |
-| RANK-03 | — | Pending |
-| RANK-04 | — | Pending |
-| RANK-05 | — | Pending |
-| RANK-06 | — | Pending |
-| WRAP-01 | — | Pending |
-| WRAP-02 | — | Pending |
-| WRAP-03 | — | Pending |
-| WRAP-04 | — | Pending |
-| SOCL-01 | — | Pending |
-| SOCL-02 | — | Pending |
-| SOCL-03 | — | Pending |
-| FNDN-01 | — | Pending |
-| FNDN-02 | — | Pending |
-| FNDN-03 | — | Pending |
-| FNDN-04 | — | Pending |
+| FNDN-01 | Phase 1 | Pending |
+| FNDN-02 | Phase 1 | Pending |
+| FNDN-03 | Phase 1 | Pending |
+| FNDN-04 | Phase 1 | Pending |
+| MAP-01 | Phase 2 | Pending |
+| MAP-02 | Phase 2 | Pending |
+| MAP-03 | Phase 2 | Pending |
+| MAP-04 | Phase 2 | Pending |
+| MAP-05 | Phase 2 | Pending |
+| CAPT-01 | Phase 3 | Pending |
+| CAPT-02 | Phase 3 | Pending |
+| CAPT-03 | Phase 3 | Pending |
+| CAPT-04 | Phase 3 | Pending |
+| CAPT-05 | Phase 3 | Pending |
+| CAPT-06 | Phase 3 | Pending |
+| RANK-01 | Phase 4 | Pending |
+| RANK-02 | Phase 4 | Pending |
+| RANK-03 | Phase 4 | Pending |
+| RANK-04 | Phase 4 | Pending |
+| RANK-05 | Phase 4 | Pending |
+| RANK-06 | Phase 4 | Pending |
+| WRAP-01 | Phase 5 | Pending |
+| WRAP-02 | Phase 5 | Pending |
+| WRAP-03 | Phase 5 | Pending |
+| WRAP-04 | Phase 5 | Pending |
+| SOCL-01 | Phase 6 | Pending |
+| SOCL-02 | Phase 6 | Pending |
+| SOCL-03 | Phase 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 28 total
-- Mapped to phases: 0
-- Unmapped: 28 ⚠️
+- Mapped to phases: 28
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-04-24*
-*Last updated: 2026-04-24 after initial definition*
+*Last updated: 2026-04-24 after roadmap creation*
