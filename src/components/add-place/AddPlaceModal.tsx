@@ -1,22 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { SearchPlaceResult, Sentiment, VisitDetails } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import type { SearchPlaceResult, Sentiment, VisitDetails, Place, UserPlaceRating } from "@/lib/types";
+import { INITIAL_SCORES } from "@/lib/types";
+import { loadState, saveState } from "@/lib/storage";
 import SearchStep from "./SearchStep";
 import SentimentStep from "./SentimentStep";
 import DetailsStep from "./DetailsStep";
+import ResultStep from "./ResultStep";
 
 type AddPlaceModalProps = {
   open: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
 };
 
-export default function AddPlaceModal({ open, onClose }: AddPlaceModalProps) {
+export default function AddPlaceModal({ open, onClose, onSuccess }: AddPlaceModalProps) {
+  const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedPlace, setSelectedPlace] = useState<SearchPlaceResult | null>(null);
   const [selectedSentiment, setSelectedSentiment] = useState<Sentiment | null>(null);
   const [details, setDetails] = useState<Partial<VisitDetails>>({});
   const [showCloseConfirm, setShowCloseConfirm] = useState(false);
+  const [createdPlace, setCreatedPlace] = useState<Place | null>(null);
+  const [createdRating, setCreatedRating] = useState<UserPlaceRating | null>(null);
+  const [calculatedRank, setCalculatedRank] = useState<number | null>(null);
 
   // Lock body scroll when modal is open
   useEffect(() => {
@@ -45,6 +54,9 @@ export default function AddPlaceModal({ open, onClose }: AddPlaceModalProps) {
     setSelectedPlace(null);
     setSelectedSentiment(null);
     setDetails({});
+    setCreatedPlace(null);
+    setCreatedRating(null);
+    setCalculatedRank(null);
     onClose();
   };
 
@@ -65,6 +77,88 @@ export default function AddPlaceModal({ open, onClose }: AddPlaceModalProps) {
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, [open, currentStep]);
+
+  // Persist place and rating to LocalStorage
+  const persistPlaceAndAdvance = (newDetails: Partial<VisitDetails>) => {
+    if (!selectedPlace || !selectedSentiment) return;
+
+    // Generate UUIDs
+    const placeId = crypto.randomUUID();
+    const ratingId = crypto.randomUUID();
+
+    // Create Place object from selectedPlace
+    const newPlace: Place = {
+      id: placeId,
+      source: selectedPlace.externalId ? "grabmaps" : "custom",
+      externalId: selectedPlace.externalId,
+      name: selectedPlace.name,
+      formattedAddress: selectedPlace.formattedAddress,
+      lat: selectedPlace.lat,
+      lng: selectedPlace.lng,
+      countryCode: "SGP",
+      city: "Singapore",
+      category: selectedPlace.category,
+      businessType: selectedPlace.businessType,
+      neighborhood: selectedPlace.neighborhood,
+      createdAt: new Date().toISOString(),
+    };
+
+    // Create UserPlaceRating
+    const score = INITIAL_SCORES[selectedSentiment];
+    const newRating: UserPlaceRating = {
+      id: ratingId,
+      userId: "",  // Will be set from state below
+      placeId: placeId,
+      city: "Singapore",
+      sentiment: selectedSentiment,
+      score: score,
+      details: {
+        companions: newDetails.companions || [],
+        labels: newDetails.labels || [],
+        customLabels: [],
+        note: newDetails.note,
+        favoriteActivity: newDetails.favoriteActivity,
+        visitDate: newDetails.visitDate || new Date().toISOString().split('T')[0],
+        photos: [],
+      },
+      isPublic: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    // Load current state, add new entities, recalculate ranks
+    const currentState = loadState();
+    newRating.userId = currentState.currentUserId;
+    currentState.places[placeId] = newPlace;
+    currentState.ratings[ratingId] = newRating;
+
+    // Recalculate ranks: sort all user's ratings by score descending, assign rank
+    const userRatings = Object.values(currentState.ratings)
+      .filter(r => r.userId === currentState.currentUserId)
+      .sort((a, b) => b.score - a.score);
+
+    userRatings.forEach((r, index) => {
+      r.rank = index + 1;
+    });
+
+    const rank = newRating.rank!;
+
+    // Save state
+    saveState(currentState);
+
+    // Call success callback if provided (allows page.tsx to refresh)
+    if (onSuccess) {
+      onSuccess();
+    }
+
+    // Save to component state for ResultStep
+    setCreatedPlace(newPlace);
+    setCreatedRating(newRating);
+    setCalculatedRank(rank);
+
+    // Advance to step 3
+    setCurrentStep(3);
+  };
 
   if (!open) return null;
 
@@ -159,18 +253,38 @@ export default function AddPlaceModal({ open, onClose }: AddPlaceModalProps) {
               initialDetails={details}
               onNext={(newDetails) => {
                 setDetails(newDetails);
-                setCurrentStep(3);
+                persistPlaceAndAdvance(newDetails);
               }}
               onSkip={() => {
                 setDetails({});
-                setCurrentStep(3);
+                persistPlaceAndAdvance({});
               }}
             />
           )}
-          {currentStep === 3 && (
-            <div className="py-8 text-center text-muted">
-              <p>Result step coming in next plan</p>
-            </div>
+          {currentStep === 3 && createdPlace && createdRating && calculatedRank && (
+            <ResultStep
+              rank={calculatedRank}
+              place={createdPlace}
+              rating={createdRating}
+              onViewRankings={() => {
+                router.push('/rankings');
+                onClose();
+              }}
+              onSeeOnMap={() => {
+                onClose();
+                // Map will re-render with new pin via state refresh in page.tsx
+              }}
+              onAddAnother={() => {
+                // Reset modal to step 0
+                setCurrentStep(0);
+                setSelectedPlace(null);
+                setSelectedSentiment(null);
+                setDetails({});
+                setCreatedPlace(null);
+                setCreatedRating(null);
+                setCalculatedRank(null);
+              }}
+            />
           )}
         </div>
       </div>
