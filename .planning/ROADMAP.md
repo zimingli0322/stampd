@@ -12,8 +12,8 @@ PlacePrint delivers a polished hackathon prototype in 6 phases following the pri
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation & Data Layer** - Next.js scaffold, seed data, LocalStorage persistence, GrabMaps API proxy
-- [ ] **Phase 2: Map & Pins** - GrabMaps-rendered Singapore map with sentiment-colored pins and place card popups
+- [x] **Phase 1: Foundation & Data Layer** - Next.js scaffold, seed data, LocalStorage persistence, GrabMaps API proxy
+- [x] **Phase 2: Map & Pins** - GrabMaps-rendered Singapore map with sentiment-colored pins and place card popups
 - [ ] **Phase 3: Place Capture** - Search places via GrabMaps, rate with sentiment, add optional details
 - [ ] **Phase 4: Ranking Engine** - Pairwise comparison flow with Elo scoring and ranked list view
 - [ ] **Phase 5: Singapore Wrapped** - Taste archetype generation, top 5, taste stats, heatprint map
@@ -130,8 +130,8 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Data Layer | 0/3 | Not started | - |
-| 2. Map & Pins | 0/3 | Not started | - |
+| 1. Foundation & Data Layer | 3/3 | Complete | 2026-04-24 |
+| 2. Map & Pins | 3/3 | Complete | 2026-04-24 |
 | 3. Place Capture | 0/3 | Not started | - |
 | 4. Ranking Engine | 0/3 | Not started | - |
 | 5. Singapore Wrapped | 0/3 | Not started | - |
