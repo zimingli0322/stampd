@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import Nav from "@/components/Nav";
 import { loadState } from "@/lib/storage";
 import { computeArchetype } from "@/lib/archetypes";
@@ -9,7 +9,7 @@ import type { AppState, UserPlaceRating, Place } from "@/lib/types";
 import { SENTIMENT_COLORS } from "@/lib/types";
 import HeatprintMap from "@/components/wrapped/HeatprintMap";
 
-/* ─── Archetype copy & gradients ─── */
+/* ─── Archetype copy ─── */
 
 const ARCHETYPE_META: Record<string, { tagline: string }> = {
   "Hidden-Gem Maximalist": {
@@ -41,14 +41,16 @@ const ARCHETYPE_META: Record<string, { tagline: string }> = {
   },
 };
 
-const ARCHETYPE_GRADIENTS: Record<string, string> = {
-  "Hidden-Gem Maximalist": "linear-gradient(150deg, #5b21b6, #ec4899)",
-  "Cafe Cartographer": "linear-gradient(150deg, #b45309, #fbbf24)",
-  "Viewpoint Collector": "linear-gradient(150deg, #0369a1, #38bdf8)",
-  "Hawker Loyalist": "linear-gradient(150deg, #b91c1c, #fb923c)",
-  "Museum Drifter": "linear-gradient(150deg, #334155, #94a3b8)",
-  "Chaos Romantic": "linear-gradient(150deg, #be123c, #f472b6)",
-  "First-Time Icon": "linear-gradient(150deg, #047857, #34d399)",
+/* ─── Flat solid colors per archetype ─── */
+
+const ARCHETYPE_COLORS: Record<string, string> = {
+  "Hidden-Gem Maximalist": "#5b21b6",
+  "Cafe Cartographer": "#92400e",
+  "Viewpoint Collector": "#0c4a6e",
+  "Hawker Loyalist": "#991b1b",
+  "Museum Drifter": "#1e293b",
+  "Chaos Romantic": "#9f1239",
+  "First-Time Icon": "#065f46",
 };
 
 /* ─── Helpers ─── */
@@ -120,61 +122,97 @@ function computeStats(
   };
 }
 
-/* ─── Card shell with decorative shapes ─── */
+/* ─── Scroll-triggered animation hook ─── */
+
+function useScrollReveal() {
+  const observerRef = useRef<IntersectionObserver | null>(null);
+
+  const containerRef = useCallback((node: HTMLElement | null) => {
+    if (observerRef.current) observerRef.current.disconnect();
+    if (!node) return;
+
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            observerRef.current?.unobserve(entry.target);
+          }
+        });
+      },
+      { root: node, threshold: 0.3 }
+    );
+
+    node.querySelectorAll(".wrapped-animate").forEach((el) => {
+      observerRef.current?.observe(el);
+    });
+
+    const mo = new MutationObserver(() => {
+      node.querySelectorAll(".wrapped-animate").forEach((el) => {
+        observerRef.current?.observe(el);
+      });
+    });
+    mo.observe(node, { childList: true, subtree: true });
+
+    return () => mo.disconnect();
+  }, []);
+
+  return containerRef;
+}
+
+/* ─── Card wrapper — flat solid bg, no gradients ─── */
 
 function Card({
-  gradient,
+  bg,
   children,
-  deco = "circles",
   className = "",
 }: {
-  gradient: string;
+  bg: string;
   children: React.ReactNode;
-  deco?: "circles" | "arcs" | "rings" | "dots" | "none";
   className?: string;
 }) {
   return (
     <section
-      className={`h-[calc(100vh-3.5rem)] snap-start snap-always flex flex-col items-center justify-center relative overflow-hidden px-6 ${className}`}
-      style={{ background: gradient }}
+      className={`h-[calc(100vh-3.5rem)] snap-start snap-always flex flex-col items-center justify-center relative overflow-hidden ${className}`}
+      style={{ backgroundColor: bg }}
     >
-      {/* Decorative shapes — inspired by Spotify Wrapped backgrounds */}
-      {deco === "circles" && (
-        <>
-          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/[0.06]" />
-          <div className="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-black/[0.08]" />
-          <div className="absolute top-1/3 -left-10 w-40 h-40 rounded-full bg-white/[0.04]" />
-        </>
-      )}
-      {deco === "arcs" && (
-        <>
-          <div className="absolute -top-40 -right-40 w-[28rem] h-[28rem] rounded-full border-[40px] border-white/[0.06]" />
-          <div className="absolute -bottom-28 -left-28 w-72 h-72 rounded-full border-[24px] border-white/[0.04]" />
-        </>
-      )}
-      {deco === "rings" && (
-        <>
-          <div className="absolute top-16 right-8 w-56 h-56 rounded-full border-[20px] border-white/[0.06]" />
-          <div className="absolute -bottom-20 left-8 w-72 h-72 rounded-full border-[28px] border-white/[0.05]" />
-        </>
-      )}
-      {deco === "dots" && (
-        <>
-          <div className="absolute top-12 right-12 w-5 h-5 rounded-full bg-white/10" />
-          <div className="absolute top-28 right-28 w-3 h-3 rounded-full bg-white/[0.07]" />
-          <div className="absolute bottom-20 left-12 w-7 h-7 rounded-full bg-white/10" />
-          <div className="absolute bottom-36 left-28 w-2.5 h-2.5 rounded-full bg-white/[0.07]" />
-          <div className="absolute top-1/2 left-8 w-4 h-4 rounded-full bg-white/[0.06]" />
-          <div className="absolute top-1/3 right-1/4 w-3 h-3 rounded-full bg-white/[0.05]" />
-        </>
-      )}
-
-      <div
-        className={`relative z-10 text-center max-w-xl w-full ${className}`}
-      >
-        {children}
-      </div>
+      <div className="relative z-10 w-full max-w-xl px-6">{children}</div>
     </section>
+  );
+}
+
+/* ─── Stat block ─── */
+
+function StatBlock({
+  label,
+  value,
+  sub,
+  delay,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  delay: string;
+}) {
+  return (
+    <div
+      className="wrapped-animate anim-fade-up"
+      style={{ animationDelay: delay }}
+    >
+      <p
+        className="text-[11px] uppercase tracking-[0.2em] text-white/30 mb-1.5"
+        style={{ fontFamily: "var(--font-syne)" }}
+      >
+        {label}
+      </p>
+      <p
+        className="text-3xl sm:text-4xl font-extrabold text-white leading-tight"
+        style={{ fontFamily: "var(--font-syne)" }}
+      >
+        {value}
+      </p>
+      {sub && <p className="text-white/20 text-xs mt-1">{sub}</p>}
+    </div>
   );
 }
 
@@ -182,6 +220,7 @@ function Card({
 
 export default function WrappedPage() {
   const [state, setState] = useState<AppState | null>(null);
+  const scrollRef = useScrollReveal();
 
   useEffect(() => {
     setState(loadState());
@@ -210,30 +249,33 @@ export default function WrappedPage() {
     };
   }, [state]);
 
-  /* Loading / empty states */
+  /* Loading */
   if (!state) {
     return (
       <>
         <Nav />
-        <main className="flex-1 flex items-center justify-center bg-[#0f0a1e]">
-          <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+        <main className="flex-1 flex items-center justify-center bg-[#0a0a0a]">
+          <div className="w-5 h-5 border-2 border-white/10 border-t-white/60 rounded-full animate-spin" />
         </main>
       </>
     );
   }
 
+  /* Empty */
   if (!wrappedData) {
     return (
       <>
         <Nav />
-        <main className="flex-1 bg-[#0f0a1e] flex items-center justify-center">
+        <main className="flex-1 bg-[#0a0a0a] flex items-center justify-center">
           <div className="text-center px-6">
-            <p className="text-5xl mb-6">🗺️</p>
-            <h1 className="text-2xl font-bold text-white mb-3">
+            <h1
+              className="text-2xl font-bold text-white mb-3"
+              style={{ fontFamily: "var(--font-syne)" }}
+            >
               No places yet
             </h1>
-            <p className="text-white/40 text-sm max-w-xs mx-auto">
-              Add some places to Singapore to generate your Wrapped.
+            <p className="text-white/30 text-sm max-w-xs mx-auto">
+              Add some places to generate your Wrapped.
             </p>
           </div>
         </main>
@@ -254,187 +296,224 @@ export default function WrappedPage() {
   const meta = ARCHETYPE_META[archetype] ?? {
     tagline: "Your city taste, mapped.",
   };
-  const archetypeGradient =
-    ARCHETYPE_GRADIENTS[archetype] ??
-    "linear-gradient(150deg, #5b21b6, #ec4899)";
-
+  const archetypeColor = ARCHETYPE_COLORS[archetype] ?? "#5b21b6";
   const topPlace = top5[0] ? state.places[top5[0].placeId] : null;
 
   return (
     <>
       <Nav />
-      <main className="h-[calc(100vh-3.5rem)] overflow-y-auto snap-y snap-mandatory">
+      <main
+        ref={scrollRef}
+        className="h-[calc(100vh-3.5rem)] overflow-y-auto snap-y snap-mandatory"
+      >
         {/* ── Card 1: Intro ── */}
-        <Card
-          gradient="linear-gradient(150deg, #1e1b4b, #6d28d9)"
-          deco="circles"
-        >
-          <p className="text-white/40 text-xs font-semibold uppercase tracking-[0.3em] mb-10">
-            Singapore Wrapped
-          </p>
-          <p className="text-white/50 text-base md:text-lg mb-3">
-            {userName}, you explored
-          </p>
-          <p className="text-7xl md:text-9xl font-black text-white tabular-nums leading-none mb-3">
-            {totalPlaces}
-          </p>
-          <p className="text-white/50 text-xl md:text-2xl font-medium mb-10">
-            places in Singapore
-          </p>
-          <p className="text-white/25 text-sm">
-            across {stats.uniqueNeighborhoods} neighborhoods
-          </p>
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-            <svg
-              className="w-5 h-5 text-white/30"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
+        <Card bg="#0a0a0a">
+          <div className="text-center">
+            <p
+              className="wrapped-animate anim-fade-up text-[11px] font-semibold uppercase tracking-[0.4em] text-white/25 mb-16"
+              style={{ animationDelay: "0.1s", fontFamily: "var(--font-syne)" }}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
+              Singapore Wrapped
+            </p>
+            <p
+              className="wrapped-animate anim-fade-up text-white/40 text-base mb-4"
+              style={{ animationDelay: "0.3s" }}
+            >
+              {userName}, you explored
+            </p>
+            <p
+              className="wrapped-animate anim-number text-8xl sm:text-[11rem] font-extrabold text-white leading-none mb-4 tabular-nums"
+              style={{ animationDelay: "0.5s", fontFamily: "var(--font-syne)" }}
+            >
+              {totalPlaces}
+            </p>
+            <p
+              className="wrapped-animate anim-fade-up text-white/30 text-lg font-medium mb-14"
+              style={{ animationDelay: "0.8s" }}
+            >
+              places in Singapore
+            </p>
+            <p
+              className="wrapped-animate anim-fade-up text-white/15 text-xs tracking-widest uppercase"
+              style={{ animationDelay: "1s" }}
+            >
+              {stats.uniqueNeighborhoods} neighborhoods
+            </p>
+            {/* Scroll hint */}
+            <div
+              className="absolute bottom-8 left-1/2 -translate-x-1/2 wrapped-animate anim-fade-up"
+              style={{ animationDelay: "1.4s" }}
+            >
+              <div className="w-5 h-8 rounded-full border border-white/10 flex items-start justify-center p-1">
+                <div className="w-1 h-2 rounded-full bg-white/25 animate-bounce" />
+              </div>
+            </div>
           </div>
         </Card>
 
         {/* ── Card 2: Archetype Reveal ── */}
-        <Card gradient={archetypeGradient} deco="arcs">
-          <p className="text-white/40 text-xs font-semibold uppercase tracking-[0.3em] mb-4">
-            You&apos;re in your
-          </p>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-white leading-[1.05] mb-4">
-            {archetype}
-          </h1>
-          <p className="text-white/40 text-xs font-semibold uppercase tracking-[0.3em] mb-10">
-            era
-          </p>
-          <p className="text-white/60 text-sm md:text-base max-w-sm mx-auto leading-relaxed">
-            {meta.tagline}
-          </p>
+        <Card bg={archetypeColor}>
+          <div className="text-center">
+            <p
+              className="wrapped-animate anim-fade-up text-[11px] font-semibold uppercase tracking-[0.4em] text-white/40 mb-6"
+              style={{ animationDelay: "0.1s", fontFamily: "var(--font-syne)" }}
+            >
+              You&apos;re in your
+            </p>
+            <h1
+              className="wrapped-animate anim-scale-in text-4xl sm:text-6xl md:text-7xl font-extrabold text-white leading-[1.05] mb-3"
+              style={{ animationDelay: "0.3s", fontFamily: "var(--font-syne)" }}
+            >
+              {archetype}
+            </h1>
+            <p
+              className="wrapped-animate anim-fade-up text-[11px] font-semibold uppercase tracking-[0.4em] text-white/40 mb-12"
+              style={{ animationDelay: "0.5s", fontFamily: "var(--font-syne)" }}
+            >
+              era
+            </p>
+            <p
+              className="wrapped-animate anim-fade-up text-white/50 text-sm sm:text-base max-w-sm mx-auto leading-relaxed"
+              style={{ animationDelay: "0.7s" }}
+            >
+              {meta.tagline}
+            </p>
+          </div>
         </Card>
 
         {/* ── Card 3: #1 Place ── */}
-        <Card
-          gradient="linear-gradient(150deg, #9f1239, #fb7185)"
-          deco="rings"
-        >
-          <p className="text-white/40 text-xs font-semibold uppercase tracking-[0.3em] mb-8">
-            Your #1 spot in Singapore
-          </p>
-          {/* Giant background number */}
-          <p className="text-[12rem] md:text-[16rem] font-black text-white/[0.06] leading-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none">
-            1
-          </p>
-          <h2 className="text-4xl md:text-6xl font-black text-white leading-tight mb-4 relative">
-            {topPlace?.name ?? "Unknown"}
-          </h2>
-          <p className="text-white/50 text-sm md:text-base relative">
-            {[topPlace?.neighborhood, topPlace?.category]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          {top5[0] && (
-            <p className="text-white/30 text-sm mt-6 relative">
-              Score: {displayScores.get(top5[0].id)?.toFixed(1)}
+        <Card bg="#9f1239">
+          <div className="text-center">
+            <p
+              className="wrapped-animate anim-fade-up text-[11px] font-semibold uppercase tracking-[0.4em] text-white/35 mb-10"
+              style={{ animationDelay: "0.1s", fontFamily: "var(--font-syne)" }}
+            >
+              Your #1 spot in Singapore
             </p>
-          )}
+            {/* Giant background 1 */}
+            <p
+              className="wrapped-animate anim-scale-in absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[16rem] sm:text-[22rem] font-extrabold text-white/[0.06] leading-none pointer-events-none select-none"
+              style={{ animationDelay: "0.15s", fontFamily: "var(--font-syne)" }}
+            >
+              1
+            </p>
+            <h2
+              className="wrapped-animate anim-number text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight mb-4 relative"
+              style={{ animationDelay: "0.35s", fontFamily: "var(--font-syne)" }}
+            >
+              {topPlace?.name ?? "Unknown"}
+            </h2>
+            <p
+              className="wrapped-animate anim-fade-up text-white/40 text-sm relative"
+              style={{ animationDelay: "0.65s" }}
+            >
+              {[topPlace?.neighborhood, topPlace?.category]
+                .filter(Boolean)
+                .join(" \u00B7 ")}
+            </p>
+            {top5[0] && (
+              <div
+                className="wrapped-animate anim-fade-up mt-8 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/15 relative"
+                style={{ animationDelay: "0.85s" }}
+              >
+                <span className="text-white/40 text-xs">Score</span>
+                <span
+                  className="text-white font-bold text-sm tabular-nums"
+                  style={{ fontFamily: "var(--font-syne)" }}
+                >
+                  {displayScores.get(top5[0].id)?.toFixed(1)}
+                </span>
+              </div>
+            )}
+          </div>
         </Card>
 
         {/* ── Card 4: Top 5 ── */}
-        <Card
-          gradient="linear-gradient(150deg, #064e3b, #10b981)"
-          deco="dots"
-        >
-          <p className="text-white/40 text-xs font-semibold uppercase tracking-[0.3em] mb-8">
-            Your Top 5
-          </p>
-          <div className="w-full max-w-md mx-auto space-y-4">
-            {top5.map((rating, i) => {
-              const place = state.places[rating.placeId];
-              const score = displayScores.get(rating.id);
-              return (
-                <div
-                  key={rating.id}
-                  className="flex items-center gap-3 md:gap-4"
-                >
-                  <span className="text-3xl md:text-4xl font-black text-white/20 w-10 md:w-12 text-right tabular-nums shrink-0">
-                    {i + 1}
-                  </span>
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{
-                      backgroundColor:
-                        SENTIMENT_COLORS[rating.sentiment],
-                    }}
-                  />
-                  <div className="flex-1 min-w-0 text-left">
-                    <p className="text-white font-bold text-base md:text-lg truncate">
-                      {place?.name ?? "Unknown"}
-                    </p>
-                    <p className="text-white/35 text-xs md:text-sm truncate">
-                      {place?.neighborhood}
-                    </p>
-                  </div>
-                  {score != null && (
-                    <span className="text-white/40 font-bold tabular-nums text-sm md:text-base shrink-0">
-                      {score.toFixed(1)}
+        <Card bg="#052e16">
+          <div className="text-center">
+            <p
+              className="wrapped-animate anim-fade-up text-[11px] font-semibold uppercase tracking-[0.4em] text-white/30 mb-10"
+              style={{ animationDelay: "0.1s", fontFamily: "var(--font-syne)" }}
+            >
+              Your Top 5
+            </p>
+            <div className="w-full max-w-md mx-auto space-y-2">
+              {top5.map((rating, i) => {
+                const place = state.places[rating.placeId];
+                const score = displayScores.get(rating.id);
+                return (
+                  <div
+                    key={rating.id}
+                    className="wrapped-animate anim-list-in flex items-center gap-3 p-3 rounded-lg border border-white/[0.08]"
+                    style={{ animationDelay: `${0.2 + i * 0.1}s` }}
+                  >
+                    <span
+                      className="text-2xl font-extrabold text-white/15 w-8 text-right tabular-nums shrink-0"
+                      style={{ fontFamily: "var(--font-syne)" }}
+                    >
+                      {i + 1}
                     </span>
-                  )}
-                </div>
-              );
-            })}
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: SENTIMENT_COLORS[rating.sentiment],
+                      }}
+                    />
+                    <div className="flex-1 min-w-0 text-left">
+                      <p className="text-white font-semibold text-sm truncate">
+                        {place?.name ?? "Unknown"}
+                      </p>
+                      <p className="text-white/20 text-xs truncate">
+                        {place?.neighborhood}
+                      </p>
+                    </div>
+                    {score != null && (
+                      <span
+                        className="text-white/25 font-bold tabular-nums text-sm shrink-0"
+                        style={{ fontFamily: "var(--font-syne)" }}
+                      >
+                        {score.toFixed(1)}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </Card>
 
         {/* ── Card 5: Taste DNA ── */}
-        <Card
-          gradient="linear-gradient(150deg, #78350f, #f59e0b)"
-          deco="circles"
-        >
-          <p className="text-white/40 text-xs font-semibold uppercase tracking-[0.3em] mb-10">
-            Your Taste DNA
-          </p>
-          <div className="space-y-8 w-full max-w-sm mx-auto">
-            {stats.topLabel && (
-              <div>
-                <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
-                  Go-to vibe
-                </p>
-                <p className="text-3xl md:text-4xl font-black text-white">
-                  {stats.topLabel.name}
-                </p>
-                <p className="text-white/30 text-xs mt-1">
-                  used {stats.topLabel.count} times
-                </p>
-              </div>
-            )}
-            {stats.topNeighborhood && (
-              <div>
-                <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
-                  Favorite &apos;hood
-                </p>
-                <p className="text-3xl md:text-4xl font-black text-white">
-                  {stats.topNeighborhood.name}
-                </p>
-                <p className="text-white/30 text-xs mt-1">
-                  {stats.topNeighborhood.count} places
-                </p>
-              </div>
-            )}
-            <div>
-              <p className="text-white/40 text-xs uppercase tracking-wider mb-1">
-                Places you loved
-              </p>
-              <p className="text-3xl md:text-4xl font-black text-white">
-                {stats.likedPct}%
-              </p>
-              <p className="text-white/30 text-xs mt-1">
-                {stats.likedCount} out of {totalPlaces}
-              </p>
+        <Card bg="#78350f">
+          <div>
+            <p
+              className="wrapped-animate anim-fade-up text-[11px] font-semibold uppercase tracking-[0.4em] text-white/30 mb-12 text-center"
+              style={{ animationDelay: "0.1s", fontFamily: "var(--font-syne)" }}
+            >
+              Your Taste DNA
+            </p>
+            <div className="space-y-10 w-full max-w-sm mx-auto">
+              {stats.topLabel && (
+                <StatBlock
+                  label="Go-to vibe"
+                  value={stats.topLabel.name}
+                  sub={`used ${stats.topLabel.count} times`}
+                  delay="0.2s"
+                />
+              )}
+              {stats.topNeighborhood && (
+                <StatBlock
+                  label="Favorite 'hood"
+                  value={stats.topNeighborhood.name}
+                  sub={`${stats.topNeighborhood.count} places`}
+                  delay="0.4s"
+                />
+              )}
+              <StatBlock
+                label="Places you loved"
+                value={`${stats.likedPct}%`}
+                sub={`${stats.likedCount} out of ${totalPlaces}`}
+                delay="0.6s"
+              />
             </div>
           </div>
         </Card>
@@ -442,40 +521,43 @@ export default function WrappedPage() {
         {/* ── Card 6: Heatprint ── */}
         <section
           className="h-[calc(100vh-3.5rem)] snap-start snap-always flex flex-col items-center justify-center relative overflow-hidden"
-          style={{ background: "#0a0a0a" }}
+          style={{ backgroundColor: "#0a0a0a" }}
         >
           <div className="relative z-10 text-center w-full max-w-4xl px-6">
-            <p className="text-white/40 text-xs font-semibold uppercase tracking-[0.3em] mb-6">
+            <p
+              className="wrapped-animate anim-fade-up text-[11px] font-semibold uppercase tracking-[0.4em] text-white/30 mb-8"
+              style={{ animationDelay: "0.1s", fontFamily: "var(--font-syne)" }}
+            >
               Your Heatprint
             </p>
-            <div className="rounded-2xl overflow-hidden h-[55vh] border border-white/[0.08]">
+            <div
+              className="wrapped-animate anim-scale-in rounded-2xl overflow-hidden h-[55vh] border border-white/[0.08]"
+              style={{ animationDelay: "0.3s" }}
+            >
               <HeatprintMap pins={mapPins} />
             </div>
-            <div className="flex items-center justify-center gap-6 mt-4 text-xs text-white/30">
+            <div
+              className="wrapped-animate anim-fade-up flex items-center justify-center gap-6 mt-5 text-xs text-white/25"
+              style={{ animationDelay: "0.6s" }}
+            >
               <span className="flex items-center gap-1.5">
                 <span
                   className="w-2 h-2 rounded-full"
-                  style={{
-                    backgroundColor: SENTIMENT_COLORS.liked,
-                  }}
+                  style={{ backgroundColor: SENTIMENT_COLORS.liked }}
                 />
                 Liked
               </span>
               <span className="flex items-center gap-1.5">
                 <span
                   className="w-2 h-2 rounded-full"
-                  style={{
-                    backgroundColor: SENTIMENT_COLORS.fine,
-                  }}
+                  style={{ backgroundColor: SENTIMENT_COLORS.fine }}
                 />
                 Fine
               </span>
               <span className="flex items-center gap-1.5">
                 <span
                   className="w-2 h-2 rounded-full"
-                  style={{
-                    backgroundColor: SENTIMENT_COLORS.disliked,
-                  }}
+                  style={{ backgroundColor: SENTIMENT_COLORS.disliked }}
                 />
                 Disliked
               </span>
@@ -484,16 +566,21 @@ export default function WrappedPage() {
         </section>
 
         {/* ── Card 7: Outro ── */}
-        <Card
-          gradient="linear-gradient(150deg, #1e1b4b, #6d28d9)"
-          deco="arcs"
-        >
-          <p className="text-3xl md:text-4xl font-black text-white mb-3">
-            PlacePrint
-          </p>
-          <p className="text-white/40 text-sm tracking-wide">
-            Your city. Your taste. Mapped.
-          </p>
+        <Card bg="#0a0a0a">
+          <div className="text-center">
+            <p
+              className="wrapped-animate anim-scale-in text-4xl sm:text-5xl font-extrabold text-white mb-4"
+              style={{ animationDelay: "0.2s", fontFamily: "var(--font-syne)" }}
+            >
+              PlacePrint
+            </p>
+            <p
+              className="wrapped-animate anim-fade-up text-white/20 text-sm tracking-[0.15em]"
+              style={{ animationDelay: "0.5s", fontFamily: "var(--font-syne)" }}
+            >
+              Your city. Your taste. Mapped.
+            </p>
+          </div>
         </Card>
       </main>
     </>

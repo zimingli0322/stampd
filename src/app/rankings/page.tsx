@@ -31,6 +31,18 @@ export default function RankingsPage() {
     setState(loadState());
   }, []);
 
+  const userRatings = useMemo(() => {
+    if (!state) return [];
+    return Object.values(state.ratings)
+      .filter((r) => r.userId === state.currentUserId)
+      .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
+  }, [state]);
+
+  const displayScores = useMemo(
+    () => computeDisplayScores(userRatings),
+    [userRatings]
+  );
+
   const handlePlaceAdded = () => {
     setState(loadState());
   };
@@ -45,15 +57,6 @@ export default function RankingsPage() {
       </>
     );
   }
-
-  const userRatings = Object.values(state.ratings)
-    .filter((r) => r.userId === state.currentUserId)
-    .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999));
-
-  const displayScores = useMemo(
-    () => computeDisplayScores(userRatings),
-    [userRatings]
-  );
 
   const filtered =
     filter === "all"

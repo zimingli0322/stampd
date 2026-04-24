@@ -65,6 +65,15 @@ export default function HeatprintMap({ pins }: HeatprintMapProps) {
             },
           }));
 
+          const sentimentColor: maplibregl.ExpressionSpecification = [
+            "match",
+            ["get", "sentiment"],
+            "liked", SENTIMENT_COLORS.liked,
+            "fine", SENTIMENT_COLORS.fine,
+            "disliked", SENTIMENT_COLORS.disliked,
+            SENTIMENT_COLORS.liked,
+          ];
+
           map.addSource("heatprint", {
             type: "geojson",
             data: {
@@ -73,60 +82,67 @@ export default function HeatprintMap({ pins }: HeatprintMapProps) {
             },
           });
 
-          // Outer glow layer
+          // Layer 1: Ambient wash — very large, heavy blur, low opacity
+          map.addLayer({
+            id: "heatprint-wash",
+            type: "circle",
+            source: "heatprint",
+            paint: {
+              "circle-radius": [
+                "interpolate", ["linear"], ["get", "rank"],
+                1, 80, 5, 65, 10, 50, 15, 40,
+              ],
+              "circle-color": sentimentColor,
+              "circle-opacity": 0.15,
+              "circle-blur": 1.8,
+            },
+          });
+
+          // Layer 2: Outer glow — large, blurred
           map.addLayer({
             id: "heatprint-glow",
             type: "circle",
             source: "heatprint",
             paint: {
               "circle-radius": [
-                "interpolate",
-                ["linear"],
-                ["get", "rank"],
-                1, 35,
-                5, 25,
-                10, 18,
-                15, 14,
+                "interpolate", ["linear"], ["get", "rank"],
+                1, 50, 5, 40, 10, 30, 15, 22,
               ],
-              "circle-color": [
-                "match",
-                ["get", "sentiment"],
-                "liked", SENTIMENT_COLORS.liked,
-                "fine", SENTIMENT_COLORS.fine,
-                "disliked", SENTIMENT_COLORS.disliked,
-                SENTIMENT_COLORS.liked,
-              ],
-              "circle-opacity": 0.25,
-              "circle-blur": 1,
+              "circle-color": sentimentColor,
+              "circle-opacity": 0.3,
+              "circle-blur": 1.2,
             },
           });
 
-          // Core circles
+          // Layer 3: Inner glow — medium, slightly blurred
+          map.addLayer({
+            id: "heatprint-inner",
+            type: "circle",
+            source: "heatprint",
+            paint: {
+              "circle-radius": [
+                "interpolate", ["linear"], ["get", "rank"],
+                1, 25, 5, 18, 10, 13, 15, 10,
+              ],
+              "circle-color": sentimentColor,
+              "circle-opacity": 0.45,
+              "circle-blur": 0.6,
+            },
+          });
+
+          // Layer 4: Core dot — small, crisp, bright
           map.addLayer({
             id: "heatprint-core",
             type: "circle",
             source: "heatprint",
             paint: {
               "circle-radius": [
-                "interpolate",
-                ["linear"],
-                ["get", "rank"],
-                1, 10,
-                5, 8,
-                10, 6,
-                15, 5,
+                "interpolate", ["linear"], ["get", "rank"],
+                1, 6, 5, 5, 10, 4, 15, 3,
               ],
-              "circle-color": [
-                "match",
-                ["get", "sentiment"],
-                "liked", SENTIMENT_COLORS.liked,
-                "fine", SENTIMENT_COLORS.fine,
-                "disliked", SENTIMENT_COLORS.disliked,
-                SENTIMENT_COLORS.liked,
-              ],
-              "circle-opacity": 0.8,
-              "circle-stroke-width": 2,
-              "circle-stroke-color": "rgba(255,255,255,0.6)",
+              "circle-color": sentimentColor,
+              "circle-opacity": 0.9,
+              "circle-blur": 0,
             },
           });
 

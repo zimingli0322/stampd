@@ -33,3 +33,56 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+/* ─── Wrapped page animations ─── */
+
+@keyframes wrapped-fade-up {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wrapped-scale-in {
+  from { opacity: 0; transform: scale(0.7); filter: blur(12px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes wrapped-slide-right {
+  from { opacity: 0; transform: translateX(-60px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes wrapped-number-reveal {
+  0% { opacity: 0; transform: scale(0.5) rotate(-8deg); filter: blur(20px); }
+  60% { opacity: 1; transform: scale(1.05) rotate(1deg); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+}
+
+
+@keyframes wrapped-list-in {
+  from { opacity: 0; transform: translateX(-30px) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.wrapped-animate {
+  opacity: 0;
+}
+
+.wrapped-animate.in-view.anim-fade-up {
+  animation: wrapped-fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.wrapped-animate.in-view.anim-scale-in {
+  animation: wrapped-scale-in 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.wrapped-animate.in-view.anim-number {
+  animation: wrapped-number-reveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.wrapped-animate.in-view.anim-slide-right {
+  animation: wrapped-slide-right 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.wrapped-animate.in-view.anim-list-in {
+  animation: wrapped-list-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
