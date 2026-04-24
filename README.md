@@ -20,7 +20,7 @@ Stampd does not ask "what is nearby?" It asks:
 
 ## One-Sentence Pitch
 
-**Beli ranks restaurants; Stampd maps your relationship with an entire city.**
+**Beli ranks restaurants; Stampd ranks everywhere you go**
 
 ## Demo Flow
 
