@@ -10,7 +10,11 @@ export async function GET(
   }
 
   const { path } = await params;
-  const upstream = `https://maps.grab.com/${path.join("/")}`;
+  const joined = path.join("/");
+  // Tile URLs require /api/ prefix — add it if missing (e.g. from cached style)
+  const upstream = joined.startsWith("api/")
+    ? `https://maps.grab.com/${joined}`
+    : `https://maps.grab.com/api/${joined}`;
 
   try {
     const res = await fetch(upstream, {
