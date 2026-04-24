@@ -31,12 +31,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Refreshing the browser preserves all data without loss
   4. `/api/grab/style` and `/api/grab/search` proxy routes return GrabMaps responses using server-side Bearer auth, never exposing the API key to the client
   5. When GrabMaps API is unreachable or returns an error, the user sees a meaningful error message instead of a blank screen or crash
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [x] 01-01: Built outside GSD tracking
+- [x] 01-02: Built outside GSD tracking
+- [x] 01-03: Built outside GSD tracking
 
 ### Phase 2: Map & Pins
 **Goal**: Users see a polished GrabMaps-rendered Singapore map with their visited places shown as sentiment-colored pins they can click for details
@@ -47,13 +47,13 @@ Plans:
   2. All seeded places appear as map pins colored by sentiment (green for liked, amber for fine, coral for disliked)
   3. Clicking a pin opens a place card popup showing name, rank number, sentiment, labels, and note excerpt
   4. "Grab | OpenStreetMap contributors" attribution is visible on the map at all times
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
-- [ ] 02-03: TBD
+- [x] 02-01: Built outside GSD tracking
+- [x] 02-02: Built outside GSD tracking
+- [x] 02-03: Built outside GSD tracking
 
 ### Phase 3: Place Capture
 **Goal**: Users can search for a Singapore place using GrabMaps, rate it with a sentiment, optionally add rich details, and see it added to their collection
@@ -65,13 +65,13 @@ Plans:
   3. After selecting a place, user chooses a sentiment (liked, fine, or disliked) before anything else
   4. User can optionally add companions, labels (across 4 categories: Good For, Vibe, Expressive, Activity), notes, favorite activity, visit date, and photos -- or skip all optional details
   5. Newly added place appears as a pin on the map and in the ranked list
-**Plans**: TBD
+**Plans**: 3 plans
 **UI hint**: yes
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md — Modal shell + search step with GrabMaps integration and custom place fallback
+- [ ] 03-02-PLAN.md — Sentiment selection (auto-advance) + optional details (labels, note, date, companions)
+- [ ] 03-03-PLAN.md — Result display with rank + state persistence to LocalStorage
 
 ### Phase 4: Ranking Engine
 **Goal**: Users rank new places through engaging pairwise comparisons and can view their full ranked list filtered by sentiment
@@ -132,7 +132,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 |-------|----------------|--------|-----------|
 | 1. Foundation & Data Layer | 3/3 | Complete | 2026-04-24 |
 | 2. Map & Pins | 3/3 | Complete | 2026-04-24 |
-| 3. Place Capture | 0/3 | Not started | - |
+| 3. Place Capture | 0/3 | Planned | - |
 | 4. Ranking Engine | 0/3 | Not started | - |
 | 5. Singapore Wrapped | 0/3 | Not started | - |
 | 6. Social & Profiles | 0/2 | Not started | - |
