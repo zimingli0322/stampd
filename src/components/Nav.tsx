@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import AddPlaceModal from "@/components/add-place/AddPlaceModal";
 
 const NAV_ITEMS = [
   { href: "/", label: "Map" },
@@ -12,6 +14,7 @@ const NAV_ITEMS = [
 
 export default function Nav() {
   const pathname = usePathname();
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <header className="bg-nav-bg border-b border-border sticky top-0 z-50">
@@ -43,10 +46,15 @@ export default function Nav() {
           })}
         </nav>
 
-        <button className="bg-foreground text-background px-4 py-1.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+        <button
+          onClick={() => setModalOpen(true)}
+          className="bg-foreground text-background px-4 py-1.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+        >
           + Add Place
         </button>
       </div>
+
+      <AddPlaceModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </header>
   );
 }
