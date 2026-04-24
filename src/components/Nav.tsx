@@ -12,7 +12,11 @@ const NAV_ITEMS = [
   { href: "/friends", label: "Friends" },
 ];
 
-export default function Nav() {
+type NavProps = {
+  onPlaceAdded?: () => void;
+};
+
+export default function Nav({ onPlaceAdded }: NavProps = {}) {
   const pathname = usePathname();
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -54,7 +58,11 @@ export default function Nav() {
         </button>
       </div>
 
-      <AddPlaceModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <AddPlaceModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSuccess={onPlaceAdded}
+      />
     </header>
   );
 }

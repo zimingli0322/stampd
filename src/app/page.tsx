@@ -23,6 +23,11 @@ export default function HomePage() {
     setState(loadState());
   }, []);
 
+  const handlePlaceAdded = () => {
+    // Refresh state from LocalStorage after a place is added
+    setState(loadState());
+  };
+
   const userRatings = useMemo(() => {
     if (!state) return [];
     return Object.values(state.ratings)
@@ -40,7 +45,7 @@ export default function HomePage() {
   if (!state) {
     return (
       <>
-        <Nav />
+        <Nav onPlaceAdded={handlePlaceAdded} />
         <main className="flex-1 flex items-center justify-center">
           <p className="text-muted">Loading...</p>
         </main>
@@ -55,7 +60,7 @@ export default function HomePage() {
 
   return (
     <>
-      <Nav />
+      <Nav onPlaceAdded={handlePlaceAdded} />
       <main className="flex-1 flex flex-col lg:flex-row">
         <PlaceMap pins={mapPins} />
 
