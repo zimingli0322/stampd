@@ -115,10 +115,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MAP-05 | Phase 2 | Pending |
 | CAPT-01 | Phase 3 | Complete |
 | CAPT-02 | Phase 3 | Complete |
-| CAPT-03 | Phase 3 | Pending |
-| CAPT-04 | Phase 3 | Pending |
-| CAPT-05 | Phase 3 | Pending |
-| CAPT-06 | Phase 3 | Pending |
+| CAPT-03 | Phase 3 | Complete |
+| CAPT-04 | Phase 3 | Complete |
+| CAPT-05 | Phase 3 | Complete |
+| CAPT-06 | Phase 3 | Complete |
 | RANK-01 | Phase 4 | Pending |
 | RANK-02 | Phase 4 | Pending |
 | RANK-03 | Phase 4 | Pending |

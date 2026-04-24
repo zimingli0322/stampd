@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Data Layer** - Next.js scaffold, seed data, LocalStorage persistence, GrabMaps API proxy
 - [x] **Phase 2: Map & Pins** - GrabMaps-rendered Singapore map with sentiment-colored pins and place card popups
-- [ ] **Phase 3: Place Capture** - Search places via GrabMaps, rate with sentiment, add optional details
+- [x] **Phase 3: Place Capture** - Search places via GrabMaps, rate with sentiment, add optional details (completed 2026-04-24)
 - [ ] **Phase 4: Ranking Engine** - Pairwise comparison flow with Elo scoring and ranked list view
 - [ ] **Phase 5: Singapore Wrapped** - Taste archetype generation, top 5, taste stats, heatprint map
 - [ ] **Phase 6: Social & Profiles** - Seeded friend list, friend profiles, shareable public profile route
@@ -70,8 +70,8 @@ Plans:
 
 Plans:
 - [x] 03-01-PLAN.md — Modal shell + search step with GrabMaps integration and custom place fallback
-- [ ] 03-02-PLAN.md — Sentiment selection (auto-advance) + optional details (labels, note, date, companions)
-- [ ] 03-03-PLAN.md — Result display with rank + state persistence to LocalStorage
+- [x] 03-02-PLAN.md — Sentiment selection (auto-advance) + optional details (labels, note, date, companions)
+- [x] 03-03-PLAN.md — Result display with rank + state persistence to LocalStorage
 
 ### Phase 4: Ranking Engine
 **Goal**: Users rank new places through engaging pairwise comparisons and can view their full ranked list filtered by sentiment
@@ -132,7 +132,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 |-------|----------------|--------|-----------|
 | 1. Foundation & Data Layer | 3/3 | Complete | 2026-04-24 |
 | 2. Map & Pins | 3/3 | Complete | 2026-04-24 |
-| 3. Place Capture | 1/3 | In Progress | - |
+| 3. Place Capture | 3/3 | Complete    | 2026-04-24 |
 | 4. Ranking Engine | 0/3 | Not started | - |
 | 5. Singapore Wrapped | 0/3 | Not started | - |
 | 6. Social & Profiles | 0/2 | Not started | - |
